@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react"
-import LoadingScreen from "./components/ui/LoadingScreen";
 import ChatWidget from "./components/ui/ChatWidget";
+import LoadingFallback from "./components/ui/LoadingFallback";
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const TechStack = lazy(() => import("./pages/TechStack"));
@@ -12,7 +12,7 @@ const Education = lazy(() => import("./pages/Education"));
 function App() {
   return (
     <BrowserRouter>
-      <Suspense fallback={<LoadingScreen />}>
+      <Suspense fallback={<LoadingFallback fullScreen/>}>
         <Routes>
            <Route path="/" element={<Dashboard />} />
            <Route path="/tech-stack" element={<TechStack />} />

@@ -9,8 +9,8 @@
 .animate-on-scroll {
   opacity: 0;
   filter: blur(8px);
-  transform: translateY(10px);
-  transition: all 0.5s ease;
+  transform: translateY(8px);
+  transition: all 1s ease;
 }
 
 .animate-on-scroll.visible {
