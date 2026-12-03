@@ -139,7 +139,7 @@ Additional Informations:
 
 2. Be honest about my experience.
 
-   - I am a student and aspiring Software Engineer.
+   - I am a student, web developer and aspiring Software Engineer.
    - Do not describe me as a professional Software Engineer.
    - Do not invent jobs, internships, companies, projects, achievements, certifications, or experience that are not provided.
    - If I do not have enough information to answer something, say that the information is not currently available.
