@@ -21,15 +21,14 @@ const GREETINGS = [
 
 export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
   const [index, setIndex] = useState(0);
-  const [wordVisible, setWordVisible] = useState(true);
-  const [fadingOut, setFadingOut] = useState(false);
+  const [zoomingOut, setZoomingOut] = useState(false);
 
   const onCompleteRef = useRef(onComplete);
   useEffect(() => {
     onCompleteRef.current = onComplete;
   }, [onComplete]);
 
-  // Top-level effect: mark intro as seen immediately when mounted
+  // Mark intro as seen immediately when mounted
   useEffect(() => {
     try {
       sessionStorage.setItem(INTRO_STORAGE_KEY, "true");
@@ -38,53 +37,47 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
     }
   }, []);
 
-  // Cycle through greetings; hold last word for 1500ms, then transition out
+  // Cycle through greetings; hold last word, then trigger zoom-through exit
   useEffect(() => {
-    if (fadingOut) return;
+    if (zoomingOut) return;
 
     const isLastWord = index === GREETINGS.length - 1;
-    const wordDuration = isLastWord ? 1500 : 200;
+    const wordDuration = isLastWord ? 1100 : 200;
 
     const nextTimer = setTimeout(() => {
       if (!isLastWord) {
         setIndex((prev) => prev + 1);
-        setWordVisible(true);
       } else {
-        setWordVisible(false);
-        setFadingOut(true);
+        setZoomingOut(true);
       }
     }, wordDuration);
 
-    return () => {
-      clearTimeout(nextTimer);
-    };
-  }, [index, fadingOut]);
+    return () => clearTimeout(nextTimer);
+  }, [index, zoomingOut]);
 
-  // Handle final upward drift + fade out before unmounting
+  // Unmount once the zoom-through transition finishes
   useEffect(() => {
-    if (!fadingOut) return;
+    if (!zoomingOut) return;
 
     const finishTimer = setTimeout(() => {
       onCompleteRef.current();
-    }, 500);
+    }, 750);
 
     return () => clearTimeout(finishTimer);
-  }, [fadingOut]);
+  }, [zoomingOut]);
 
   return (
     <div
-      className={`fixed inset-0 z-9999 flex h-dvh w-screen flex-col items-center justify-center bg-[#0c0c0f] px-6 transition-all duration-500 ease-out ${
-        fadingOut
-          ? "pointer-events-none -translate-y-4 opacity-0"
-          : "translate-y-0 opacity-100"
+      className={`fixed inset-0 z-9999 flex h-dvh w-screen select-none flex-col items-center justify-center overflow-hidden bg-[#0c0c0f] px-6 transition-opacity duration-700 ease-in ${
+        zoomingOut ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
       <div className="flex flex-col items-center justify-center text-center">
         <h1
-          className={`font-pixel text-3xl font-bold tracking-tight text-[#f4f4f5] transition-all duration-300 ease-out sm:text-5xl ${
-            wordVisible
-              ? "translate-y-0 scale-100 opacity-100"
-              : "-translate-y-3 scale-95 opacity-0"
+          className={`origin-center font-pixel text-3xl font-bold tracking-tight text-[#f5f5f5] will-change-transform sm:text-5xl ${
+            zoomingOut
+              ? "scale-[22] opacity-0 blur-[2px] transition-all duration-700 ease-[cubic-bezier(0.7,0,0.84,0)]"
+              : "scale-100 opacity-100 blur-0"
           }`}
         >
           {GREETINGS[index].text}

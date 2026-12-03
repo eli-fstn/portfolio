@@ -1,20 +1,23 @@
-import { Link } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import { getTechLogo, getTechStack } from "../data/portfolio.ts";
 import TechPill from "../components/ui/TechPill";
-import { ArrowLeft } from "lucide-react";
 import Footer from "../components/layout/Footer";
+import PageHeader from "../components/ui/PageHeader";
+
+const WIDGET = "rounded-3xl border border-[#1f1f1f] bg-[#0b0b0b]";
 
 function TechStack() {
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const { languages, frameworks, tools, currentLearning } = getTechStack();
 
   const categories = [
-    { label: "Currently Learning", items: currentLearning },
-    { label: "Languages", items: languages },
-    { label: "Frameworks", items: frameworks },
-    { label: "Tools", items: tools },
+    { label: "Currently Learning", items: currentLearning, live: true },
+    { label: "Languages", items: languages, live: false },
+    { label: "Frameworks", items: frameworks, live: false },
+    { label: "Tools", items: tools, live: false },
   ];
+
+  const total = categories.reduce((sum, c) => sum + c.items.length, 0);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -42,43 +45,43 @@ function TechStack() {
   return (
     <div
       ref={sectionRef}
-      className="min-h-screen overflow-x-hidden bg-[#0c0c0f] text-[#f4f4f5]"
+      className="min-h-screen overflow-x-hidden bg-[#050505] text-[#f5f5f5]"
     >
-      <div className="mx-auto w-full max-w-5xl px-6 py-10 sm:px-10 sm:py-14 md:px-14">
-        <Link
-          to="/"
-          className="animate-on-scroll inline-flex items-center gap-1.5 font-mono text-xs text-[#8a8a92] transition duration-150 hover:text-[#f4f4f5] sm:text-sm"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          go back
-        </Link>
+      <div className="mx-auto w-full max-w-5xl px-6 pt-10 sm:px-10 sm:pt-14 md:px-14">
+        <PageHeader
+          label="Capabilities"
+          title="Tech Stack"
+          subtitle="The languages, frameworks, libraries, and tools I use to build my projects."
+          count={total}
+        />
 
-        {/* Header */}
-        <header className="animate-on-scroll mt-10 border-b border-[#1f1f24] pb-10">
-          <span className="font-pixel text-xs uppercase tracking-wider text-[#8a8a92]">
-            Capabilities
-          </span>
-          <h1 className="mt-3 font-pixel text-3xl font-bold tracking-tight text-[#f4f4f5] sm:text-5xl">
-            Tech Stack
-          </h1>
-          <p className="mt-4 max-w-xl font-mono text-xs leading-relaxed text-[#a0a0a8] sm:text-sm">
-            The languages, frameworks, libraries, and tools I use to build my
-            projects.
-          </p>
-        </header>
-
-        {/* Categories */}
-        <div className="mt-14 divide-y divide-[#1f1f24]">
-          {categories.map(({ label, items }, idx) => (
+        {/* Category widgets: first and last span the full width */}
+        <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2">
+          {categories.map(({ label, items, live }, idx) => (
             <section
               key={label}
-              className={`animate-on-scroll grid grid-cols-1 gap-6 ${
-                idx === 0 ? "pb-10" : "py-10"
-              } last:pb-0 md:grid-cols-[200px_1fr] md:gap-10`}
+              className={`animate-on-scroll p-6 sm:p-8 ${WIDGET} ${
+                idx === 0 || idx === categories.length - 1 ? "md:col-span-2" : ""
+              }`}
             >
-              <h2 className="font-pixel text-xs uppercase tracking-wider text-[#8a8a92] sm:text-sm">
-                {label}
-              </h2>
+              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-[#8a8a8a]">
+                <span className="inline-flex items-center gap-2">
+                  {live && (
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d71921] opacity-70" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#d71921]" />
+                    </span>
+                  )}
+                  <span className={live ? "text-[#f5f5f5]" : ""}>{label}</span>
+                </span>
+
+                <span className="grid h-7 w-7 place-items-center rounded-full border border-[#2a2a2a] text-[10px] text-[#f5f5f5]">
+                  {String(items.length).padStart(2, "0")}
+                </span>
+              </div>
+
+              <div className="my-6 h-0 border-t border-dotted border-[#3a3a3a]" />
+
               <div className="flex flex-wrap gap-2.5">
                 {items.map((tech) => (
                   <TechPill
@@ -92,7 +95,7 @@ function TechStack() {
           ))}
         </div>
 
-        <div className="mt-24 border-t border-[#1f1f24] pt-8">
+        <div className="mt-24 pt-8">
           <Footer />
         </div>
       </div>

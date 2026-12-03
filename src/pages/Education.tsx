@@ -1,9 +1,8 @@
 import { useEffect, useRef } from "react";
-import { ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
 import { getEducation } from "../data/portfolio.ts";
 import Boxes from "../components/ui/Boxes";
 import Footer from "../components/layout/Footer";
+import PageHeader from "../components/ui/PageHeader";
 
 function Education() {
   const sectionRef = useRef<HTMLDivElement | null>(null);
@@ -35,83 +34,118 @@ function Education() {
   return (
     <div
       ref={sectionRef}
-      className="min-h-screen overflow-x-hidden bg-[#0c0c0f] text-[#f4f4f5]"
+      className="min-h-screen overflow-x-hidden bg-[#050505] text-[#f5f5f5]"
     >
-      <div className="mx-auto w-full max-w-5xl px-6 py-10 sm:px-10 sm:py-14 md:px-14">
-        <Link
-          to="/"
-          className="animate-on-scroll inline-flex items-center gap-1.5 font-mono text-xs text-[#8a8a92] transition duration-150 hover:text-[#f4f4f5] sm:text-sm"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          go back
-        </Link>
-
-        {/* Header */}
-        <header className="animate-on-scroll mt-10 border-b border-[#1f1f24] pb-10">
-          <span className="font-pixel text-xs uppercase tracking-wider text-[#8a8a92]">
-            Academic Record
-          </span>
-          <h1 className="mt-3 font-pixel text-3xl font-bold tracking-tight text-[#f4f4f5] sm:text-5xl">
-            Education
-          </h1>
-          <p className="mt-4 max-w-xl font-mono text-xs leading-relaxed text-[#a0a0a8] sm:text-sm">
-            My academic journey and the foundation behind my path in technology.
-          </p>
-        </header>
+      <div className="mx-auto w-full max-w-5xl px-6 pt-10 sm:px-10 sm:pt-14 md:px-14">
+        <PageHeader
+          label="Academic Record"
+          title="Education"
+          subtitle="My academic journey and the foundation behind my path in technology."
+          count={education.length}
+        />
 
         {/* Timeline */}
-        <div className="mt-14 ml-1.5 border-l border-[#1f1f24] pl-6 sm:ml-2 sm:pl-10">
-          <div className="space-y-12 sm:space-y-14">
-            {education.map((entry, i) => (
-              <div key={i} className="animate-on-scroll relative">
-                <span
-                  className={`absolute -left-7.25 top-1.5 h-2.5 w-2.5 rounded-full border sm:-left-11.25 ${
-                    entry.current
-                      ? "border-[#f4f4f5] bg-[#f4f4f5]"
-                      : "border-[#2a2a30] bg-[#0c0c0f]"
-                  }`}
-                />
+        <div className="animate-on-scroll relative mt-14 ml-2 pl-8 sm:pl-12">
+          <span
+            aria-hidden="true"
+            className="absolute left-0 top-0 h-full w-px border-l border-dotted border-[#3a3a3a]"
+          />
 
-                <span className="font-mono text-xs text-[#8a8a92]">
-                  {entry.date}
+          <div className="space-y-6">
+            {education.map((entry, i) => (
+              <div key={i} className="relative">
+                {/* Node: red + pulse = current, hollow ring = past */}
+                <span className="absolute -left-8 top-6.5 z-10 flex h-3 w-3 -translate-x-[calc(50%-0.5px)] items-center justify-center sm:-left-12 sm:top-7.5">
+                  {entry.current ? (
+                    <>
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d71921] opacity-60" />
+                      <span className="relative h-3 w-3 rounded-full bg-[#d71921]" />
+                    </>
+                  ) : (
+                    <span className="h-3 w-3 rounded-full border border-[#5a5a5a] bg-[#050505]" />
+                  )}
                 </span>
 
-                <h2 className="mt-1.5 font-pixel text-lg font-bold text-[#f4f4f5] sm:text-xl">
-                  {entry.degree}
-                </h2>
-
-                <p className="mt-1 font-mono text-xs text-[#a0a0a8] sm:text-sm">
-                  {entry.school}
-                  {entry.location && (
-                    <span className="text-[#8a8a92]"> — {entry.location}</span>
-                  )}
-                </p>
-
-                {entry.description && (
-                  <p className="mt-3.5 max-w-2xl font-mono text-xs leading-relaxed text-[#d4d4d8] sm:text-sm">
-                    {entry.description}
-                  </p>
-                )}
-
-                {entry.tags && entry.tags.length > 0 && (
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {entry.tags.map((tag, j) => (
-                      <Boxes
-                        key={j}
-                        text={tag}
-                        typography="font-mono text-xs text-[#a0a0a8]"
-                        dimensions="px-3 py-1"
-                        designs="rounded border border-[#1f1f24] bg-[#101014]"
-                      />
-                    ))}
+                <div
+                  className={`animate-on-scroll rounded-3xl border p-6 transition duration-200 sm:p-8 ${
+                    entry.current
+                      ? "border-[#f5f5f5] bg-[#f5f5f5] text-black"
+                      : "border-[#1f1f1f] bg-[#0b0b0b] text-[#f5f5f5] hover:border-[#3a3a3a]"
+                  }`}
+                >
+                  <div
+                    className={`flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.15em] ${
+                      entry.current ? "text-black/60" : "text-[#8a8a8a]"
+                    }`}
+                  >
+                    <span>{entry.date}</span>
+                    {entry.current && (
+                      <span className="rounded-full border border-black/30 px-2.5 py-0.5 text-[10px] text-black">
+                        Current
+                      </span>
+                    )}
                   </div>
-                )}
+
+                  <h2 className="mt-3 font-pixel text-lg font-bold sm:text-xl">
+                    {entry.degree}
+                  </h2>
+
+                  <p
+                    className={`mt-1 font-mono text-xs sm:text-sm ${
+                      entry.current ? "text-black/70" : "text-[#9a9a9a]"
+                    }`}
+                  >
+                    {entry.school}
+                    {entry.location && (
+                      <span
+                        className={
+                          entry.current ? "text-black/50" : "text-[#8a8a8a]"
+                        }
+                      >
+                        {" "}
+                        — {entry.location}
+                      </span>
+                    )}
+                  </p>
+
+                  {entry.description && (
+                    <p
+                      className={`mt-4 max-w-2xl font-mono text-xs leading-relaxed sm:text-sm ${
+                        entry.current ? "text-black/80" : "text-[#d4d4d4]"
+                      }`}
+                    >
+                      {entry.description}
+                    </p>
+                  )}
+
+                  {entry.tags && entry.tags.length > 0 && (
+                    <div
+                      className={`mt-5 flex flex-wrap gap-2 border-t border-dotted pt-5 ${
+                        entry.current ? "border-black/30" : "border-[#3a3a3a]"
+                      }`}
+                    >
+                      {entry.tags.map((tag, j) => (
+                        <Boxes
+                          key={j}
+                          text={tag}
+                          typography={`font-mono text-xs ${
+                            entry.current ? "text-black/70" : "text-[#b4b4b4]"
+                          }`}
+                          dimensions="px-3.5 py-1.5"
+                          designs={`rounded-full border bg-transparent ${
+                            entry.current ? "border-black/25" : "border-[#2a2a2a]"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="mt-24 border-t border-[#1f1f24] pt-8">
+        <div className="mt-24 pt-8">
           <Footer />
         </div>
       </div>

@@ -4,6 +4,8 @@
   --font-montserrat: "Montserrat", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-pixel: "Geist Pixel", sans-serif;
+  --font-dot: "Doto", ui-monospace, monospace;
+
 }
 
 .animate-on-scroll {
@@ -18,3 +20,4 @@
   filter: blur(0);
   transform: translateY(0);
 }
+

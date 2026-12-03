@@ -9,6 +9,9 @@ import echo from "../assets/projects/echo-gwa-calculator/Echo.png";
 import oits from "../assets/projects/csg-oits/oits.png";
 import { getTechLogo, getTechStack } from "../data/portfolio";
 import IntroScreen from "../components/ui/IntroScreen";
+import ReflectiveCard from "../components/ui/ReflectiveCard.tsx";
+import profile from "../assets/elijah-festin.jpeg";
+import GlitchBackground from "../components/ui/GlicthBackground.tsx";
 
 interface EducationEntry {
   date: string;
@@ -34,6 +37,17 @@ interface Experience {
 const INTRO_STORAGE_KEY = "elijah_portfolio_intro_seen";
 const SCROLL_STORAGE_KEY = "elijah_portfolio_scroll_y";
 
+/* ---------- Nothing-style design tokens ----------
+   black #050505 | white #f5f5f5 | muted #8a8a8a | line #1f1f1f | red #d71921 (used sparingly) */
+const WIDGET = "rounded-3xl border border-[#1f1f1f] bg-[#0b0b0b]";
+
+/* Dot-matrix texture, drawn with a radial-gradient (no image needed) */
+const DOT_BG: React.CSSProperties = {
+  backgroundImage:
+    "radial-gradient(circle, rgba(255,255,255,0.14) 1px, transparent 1px)",
+  backgroundSize: "16px 16px",
+};
+
 function hasSeenIntro(): boolean {
   if (typeof window === "undefined") return true;
   try {
@@ -41,6 +55,68 @@ function hasSeenIntro(): boolean {
   } catch {
     return false;
   }
+}
+
+/* Section header: red status dot + label + dotted leader line + index */
+function SectionHeader({
+  index,
+  label,
+  title,
+  subtitle,
+  right,
+}: {
+  index: string;
+  label: string;
+  title: string;
+  subtitle: string;
+  right?: React.ReactNode;
+}) {
+  return (
+    <header>
+      <div className="animate-on-scroll flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#8a8a8a]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#d71921]" />
+        <span>{label}</span>
+        <span className="h-0 flex-1 border-t border-dotted border-[#3a3a3a]" />
+        <span className="text-[#f5f5f5]">{index}</span>
+      </div>
+
+      <div className="mt-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <h2 className="animate-on-scroll font-pixel text-3xl font-bold tracking-tight text-[#f5f5f5] sm:text-4xl">
+            {title}
+          </h2>
+          <p className="animate-on-scroll mt-3 max-w-xl font-mono text-xs leading-relaxed text-[#8a8a8a] sm:text-sm">
+            {subtitle}
+          </p>
+        </div>
+        {right}
+      </div>
+    </header>
+  );
+}
+
+/* Round arrow button, fills white on parent hover (parent needs `group`) */
+function CircleArrow() {
+  return (
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#2a2a2a] text-[#f5f5f5] transition duration-200 group-hover:border-[#f5f5f5] group-hover:bg-[#f5f5f5] group-hover:text-black">
+      <ArrowUpRight className="h-4 w-4" />
+    </span>
+  );
+}
+
+/* Small pill link used in section headers (wrapper handles scroll reveal so hover stays 200ms) */
+function PillLink({ to, children }: { to: string; children: React.ReactNode }) {
+  return (
+    <div className="animate-on-scroll self-start sm:self-auto">
+      <Link
+        to={to}
+        className="group inline-flex items-center gap-2 rounded-full border border-[#2a2a2a] px-4 py-2 font-mono text-xs text-[#f5f5f5] transition duration-200 hover:border-[#f5f5f5] hover:bg-[#f5f5f5] hover:text-black"
+      >
+        {children}
+        <ArrowRight className="h-3.5 w-3.5 transition duration-150 group-hover:translate-x-0.5" />
+      </Link>
+    </div>
+  );
 }
 
 function Dashboard() {
@@ -87,7 +163,7 @@ function Dashboard() {
     {
       date: "2025 — Present",
       degree: "Bachelor of Science in Computer Science",
-      school: "Cavite State University – Imus Campus",
+      school: "Cavite State University – Imus City Campus",
       tag: "TERTIARY",
     },
     {
@@ -122,7 +198,7 @@ function Dashboard() {
       position: "Chairperson, Committee on Website Administration",
       date: "2026 — Present",
       description:
-        "Leading the engineering team in maintaining the CSG Online Information and Transparency System (OITS) and shipping new platform features.",
+        "Leading the team in maintaining the CSG Online Information and Transparency System (OITS) and shipping new platform features.",
       current: true,
     },
     {
@@ -166,6 +242,12 @@ function Dashboard() {
     },
   ];
 
+  const stackColumns = [
+    { label: "Languages", items: languages },
+    { label: "Frameworks", items: frameworks },
+    { label: "Tooling", items: tools },
+  ];
+
   useEffect(() => {
     if (!showContent) return;
 
@@ -190,12 +272,91 @@ function Dashboard() {
     return () => observer.disconnect();
   }, [showContent]);
 
+  const heroRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      hero.style.setProperty("--hero-parallax-y", "0px");
+      hero.style.setProperty("--hero-parallax-opacity", "1");
+      return;
+    }
+
+    let raf = 0;
+    let lastTime = performance.now();
+    let targetY = 0;
+    let currentY = 0;
+    let targetOpacity = 1;
+    let currentOpacity = 1;
+
+    const measureTarget = () => {
+      const rect = hero.getBoundingClientRect();
+      const scrolled = Math.max(0, -rect.top);
+      const maxScroll = Math.max(1, rect.height);
+      const progress = Math.min(1, scrolled / maxScroll);
+
+      targetY = -scrolled * 0.2;
+      targetOpacity = 1 - progress * 0.4;
+    };
+
+    const step = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+
+      const alpha = 1 - Math.exp(-dt * 10);
+      currentY += (targetY - currentY) * alpha;
+      currentOpacity += (targetOpacity - currentOpacity) * alpha;
+
+      hero.style.setProperty("--hero-parallax-y", `${currentY.toFixed(2)}px`);
+      hero.style.setProperty("--hero-parallax-opacity", `${currentOpacity.toFixed(3)}`);
+
+      const settled =
+        Math.abs(targetY - currentY) < 0.05 &&
+        Math.abs(targetOpacity - currentOpacity) < 0.002;
+
+      if (!settled) {
+        raf = requestAnimationFrame(step);
+      } else {
+        currentY = targetY;
+        currentOpacity = targetOpacity;
+        hero.style.setProperty("--hero-parallax-y", `${currentY.toFixed(2)}px`);
+        hero.style.setProperty("--hero-parallax-opacity", `${currentOpacity.toFixed(3)}`);
+        raf = 0;
+      }
+    };
+
+    const onScrollOrResize = () => {
+      measureTarget();
+      if (!raf) {
+        lastTime = performance.now();
+        raf = requestAnimationFrame(step);
+      }
+    };
+
+    measureTarget();
+    currentY = targetY;
+    currentOpacity = targetOpacity;
+    hero.style.setProperty("--hero-parallax-y", `${currentY.toFixed(2)}px`);
+    hero.style.setProperty("--hero-parallax-opacity", `${currentOpacity.toFixed(3)}`);
+
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
+    };
+  }, []);
+
   return (
     <>
       {showIntro && <IntroScreen onComplete={handleIntroComplete} />}
 
       <div
-        className={`min-h-screen overflow-x-hidden bg-[#0c0c0f] text-[#f4f4f5] transition-opacity duration-700 ease-out ${
+        className={`min-h-screen overflow-x-hidden bg-[#0c0c0f] text-[#f5f5f5] transition-opacity duration-700 ease-out ${
           showContent ? "opacity-100" : "opacity-0"
         }`}
       >
@@ -203,117 +364,190 @@ function Dashboard() {
           ref={sectionRef}
           className="mx-auto w-full max-w-5xl px-6 sm:px-10 md:px-14"
         >
-          
-          {/* ================= 00. CENTERED MINIMALIST HERO ================= */}
-          <section className="animate-on-scroll flex min-h-screen flex-col items-center justify-center px-6 py-20 text-center">
-            <div className="flex flex-col items-center">
-              <p className="font-mono text-sm leading-relaxed text-[#a0a0a8] sm:text-xl">
-                Hi, I'm Elijah!
+          {/* ================= 00. HERO ================= */}
+          <section
+            ref={heroRef}
+            className="relative left-1/2 right-1/2 ml-[-50vw] mr-[-50vw] flex min-h-dvh w-screen flex-col items-center justify-center overflow-hidden px-6 py-20 text-center"
+          >
+            {/* Glitch background */}
+            <div className="absolute inset-0 z-0 h-full w-full">
+              <GlitchBackground
+                glitchColors={["#ffffff", "#ffffff"]}
+                glitchAmount={0.2}
+                speed={0.5}
+                flow={0.5}
+                clickEffect="tear"
+                baseColor="#ffffff"
+                fontSize={13}
+                spacing={0.2}
+                density={0.5}
+                baseOpacity={0.1}
+                smooth
+                edgeFade={0.2}
+                centerFade={0.5}
+                interactive
+                cursorRadius={100}
+                intro
+                lightMode={false}
+                fontFamily="'Geist Mono', ui-monospace, monospace"
+              />
+            </div>
+
+            {/* Parallax foreground */}
+            <div
+              className="pointer-events-none relative z-10 mx-auto flex max-w-5xl flex-col items-center will-change-transform"
+              style={{
+                transform: "translate3d(0, var(--hero-parallax-y, 0px), 0)",
+                opacity: "var(--hero-parallax-opacity, 1)",
+              }}
+            >
+              {/* Soft backdrop behind text */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-x-10 -inset-y-8 -z-10 rounded-full blur-2xl"
+                style={{
+                  background:
+                    "radial-gradient(ellipse at center, rgba(5, 5, 5, 0.85) 0%, rgba(5, 5, 5, 0.55) 52%, rgba(5, 5, 5, 0) 90%)",
+                }}
+              />
+
+              <p
+                className="animate-on-scroll font-mono text-xs uppercase tracking-[0.3em] text-[#b4b4b4] sm:text-sm"
+                style={{ textShadow: "0 2px 16px rgba(0, 0, 0, 0.85)" }}
+              >
+                Hi, I&apos;m Elijah!
               </p>
 
-              <h1 className="mt-3 font-pixel text-5xl font-bold leading-[1.05] tracking-tight text-[#f4f4f5] sm:text-6xl md:text-7xl">
-                Turning ideas into
+              <h1
+                className="animate-on-scroll mt-5 font-dot text-5xl font-extrabold leading-[1.05] tracking-tight text-[#f5f5f5] sm:text-6xl md:text-7xl"
+                style={{ textShadow: "0 4px 28px rgba(0, 0, 0, 0.9)" }}
+              >
+                Building ideas
                 <br />
-                <span className="text-[#8a8a92]">something meaningful.</span>
+                <span className="text-[#8a8a8a]">into reality</span>
               </h1>
 
-              <p className="mt-7 max-w-1xl font-mono text-sm leading-relaxed text-[#a0a0a8] sm:text-base">
-                A frontend-focused developer with experience in building responsive web interfaces using React, TypeScript, and Tailwind CSS. Currently expanding into backend development with the goal of becoming a full-stack developer.
+              <p
+                className="animate-on-scroll mt-7 max-w-3xl font-mono text-sm leading-relaxed text-[#b4b4b4]"
+                style={{ textShadow: "0 2px 18px rgba(0, 0, 0, 0.85)" }}
+              >
+                A frontend-focused web developer with experience in building responsive web
+                interfaces using React, TypeScript, and Tailwind CSS. Currently expanding
+                into backend development with the goal of becoming a full-stack developer.
               </p>
 
-              <div className="mt-10 flex flex-wrap items-center justify-center gap-6">
+              {/* Re-enable pointer events on clickable stuff */}
+              <div className="animate-on-scroll pointer-events-auto mt-10 flex flex-wrap items-center justify-center gap-3">
                 <a
                   href="mailto:festinelijah@gmail.com?subject=Hello%20Elijah"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#f4f4f5] px-5 py-2.5 font-mono text-xs font-semibold text-[#0c0c0f] transition duration-200 hover:bg-white/90 sm:text-sm"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#f5f5f5] px-6 py-3 font-mono text-xs font-semibold text-black transition duration-200 hover:bg-white hover:shadow-[0_0_0_4px_rgba(255,255,255,0.12)] sm:text-sm"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   Say hello
                 </a>
 
-                <div className="flex items-center gap-5 font-mono text-xs text-[#8a8a92] sm:text-sm">
-                  {socialMedias.map((social) => (
-                    <a
-                      key={social.platform}
-                      href={social.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 transition duration-200 hover:text-[#f4f4f5]"
-                    >
-                      {social.platform.toLowerCase()}
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                  ))}
-                </div>
+                {socialMedias.map((social) => (
+                  <a
+                    key={social.platform}
+                    href={social.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-4 py-3 font-mono text-xs text-[#b4b4b4] backdrop-blur-sm transition duration-200 hover:border-white hover:text-white sm:text-sm"
+                  >
+                    {social.platform.toLowerCase()}
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                ))}
               </div>
 
-              <div className="mt-14 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 border-t border-[#1f1f24] pt-8 font-mono text-[11px] uppercase tracking-wider text-[#8a8a92] sm:text-xs">
-                <span>Computer Science</span>
-                <span className="h-3 w-px bg-[#2a2a30] block" />
-                <span className="text-[#f4f4f5]">Open for collaboration</span>
+              {/* Status row */}
+              <div className="animate-on-scroll mt-14 flex flex-wrap items-center justify-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#b4b4b4] sm:text-xs">
+                <span className="rounded-full border border-white/15 bg-black/40 px-4 py-2 backdrop-blur-sm">
+                  Web Developer
+                </span>
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-4 py-2 text-[#f5f5f5] backdrop-blur-sm">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d71921] opacity-70" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[#d71921]" />
+                  </span>
+                  Open for collaboration
+                </span>
               </div>
             </div>
           </section>
 
           <div className="space-y-32 pb-20 sm:space-y-40">
+            {/* ================= 01. ABOUT ================= */}
+            <section id="about" className="pt-12">
+              <SectionHeader
+                index="01"
+                label="About"
+                title="Background & Focus"
+                subtitle="A 2nd Yr BSCS student building frontend interfaces while learning full-stack systems."
+              />
 
-            
-            {/* ================= 01. ABOUT — PERSONAL INTRODUCTION ================= */}
-            <section
-              id="about"
-              className="animate-on-scroll border-t border-[#1f1f24] pt-12"
-            >
-              <span className="font-pixel text-xs uppercase tracking-wider text-[#8a8a92]">
-                01 / About
-              </span>
-
-              <div className="mt-8 grid grid-cols-1 gap-10 md:grid-cols-[0.85fr_1.15fr] md:items-center md:gap-16">
+              <div className="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-[320px_1fr]">
                 {/* Profile Card */}
-                <div className="mx-auto w-full max-w-sm">
-                  <div className="overflow-hidden rounded-2xl border border-[#1f1f24] bg-[#111114]">
-                    <div className="aspect-4/5 overflow-hidden bg-[#1a1a1f]">
-                      <img
-                        src="/src/assets/elijah-festin.WEBP"
-                        alt="Elijah Joshua Festin"
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-
-                    <div className="flex flex-col gap-2 p-5">
-                      <div className="flex items-center justify-between">
-                        <h3 className="font-mono text-xl font-semibold text-[#f4f4f5]">
-                          Elijah Joshua Festin
-                        </h3>
-                      </div>
-
-                      <div className="border-t border-[#25252b] pt-2 font-mono text-[11px] uppercase tracking-wider text-[#8a8a92]">
-                        Cavite, Philippines
-                      </div>
-                    </div>
-                  </div>
+                <div className="animate-on-scroll flex w-full justify-center md:justify-start">
+                  <ReflectiveCard
+                    imageSrc={profile}
+                    imageAlt="Elijah Joshua Festin"
+                    badge="BSCS"
+                    status="Active"
+                    name="Elijah Joshua Festin"
+                    role="Web Developer"
+                    idLabel="Based in"
+                    idValue="Cavite, PH"
+                    width={320}
+                    height={460}
+                  />
                 </div>
 
-                {/* Introduction */}
-                <div className="flex flex-col gap-6">
-                  <p className="font-pixel leading-snug text-[#f4f4f5] text-3xl md:text-4xl">
-                    Developing ideas into applications.
-                  </p>
+                {/* Introduction widget */}
+                <div
+                  className={`animate-on-scroll relative flex min-w-0 flex-col justify-between gap-8 overflow-hidden bg-[#0c0c0f] p-6 sm:p-8 ${WIDGET}`}
+                >
+                  {/* dot texture in the corner */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-6 -top-6 h-40 w-40 opacity-70"
+                    style={{
+                      ...DOT_BG,
+                      maskImage:
+                        "radial-gradient(circle at top right, black, transparent 70%)",
+                      WebkitMaskImage:
+                        "radial-gradient(circle at top right, black, transparent 70%)",
+                    }}
+                  />
 
-                  <div className="flex flex-col gap-4 font-mono text-xs leading-relaxed text-[#a0a0a8] sm:text-sm">
-                    <p>
-                      I'm a Bachelor of Science in Computer Science student at Cavite State University – Imus Campus with an interest in building software and understanding how applications work.
+                  <div className="relative flex flex-col gap-6">
+                    <p className="font-pixel text-3xl leading-snug text-[#f5f5f5] md:text-4xl">
+                      Developing ideas into applications.
                     </p>
 
-                    <p>
-                      I currently focus more on frontend development, working with technologies like React, TypeScript, and Tailwind CSS to build web interfaces. I also explore backend development, databases, and APIs to better understand how different parts of an application work together.
-                    </p>
+                    <div className="flex flex-col gap-4 font-mono text-xs leading-relaxed text-[#9a9a9a] sm:text-sm">
+                      <p>
+                        I&apos;m a Bachelor of Science in Computer Science student at Cavite
+                        State University – City Campus with an interest in building software
+                        and understanding how applications work.
+                      </p>
+
+                      <p>
+                        I currently focus more on frontend development, working with
+                        technologies like React, TypeScript, and Tailwind CSS to build web
+                        interfaces. I also explore backend development, databases, and APIs
+                        to better understand how different parts of an application work
+                        together.
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="mt-2 flex flex-col gap-3 border-t border-[#1f1f24] pt-6">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#8a8a92]">
+                  <div className="relative flex flex-col gap-3 border-t border-dotted border-[#3a3a3a] pt-6">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#8a8a8a]">
                       Currently interested in
                     </span>
 
-                    <ul className="flex flex-wrap gap-2 font-mono text-xs text-[#d4d4d8] cursor-pointer">
+                    <ul className="flex flex-wrap gap-2 font-mono text-xs text-[#d4d4d4]">
                       {[
                         "Frontend Development",
                         "Software Engineering",
@@ -322,7 +556,7 @@ function Dashboard() {
                       ].map((item) => (
                         <li
                           key={item}
-                          className="rounded-full border border-[#2a2a30] px-3 py-2 transition duration-200 hover:text-[#f4f4f5] hover:border-[#f4f4f5]"
+                          className="cursor-pointer rounded-full border border-[#2a2a2a] px-3.5 py-1.5 transition duration-200 hover:border-[#f5f5f5] hover:text-[#f5f5f5]"
                         >
                           {item}
                         </li>
@@ -333,242 +567,245 @@ function Dashboard() {
               </div>
             </section>
 
-            {/* ================= 02. EXPERIENCE — VERTICAL HAIRLINE TIMELINE ================= */}
-            <section className="animate-on-scroll border-t border-[#1f1f24] pt-12">
-              <div className="flex items-baseline justify-between">
-                <span className="font-pixel text-xs uppercase tracking-wider text-[#8a8a92]">
-                  02 / Experience
-                </span>
-                <span className="font-mono text-xs text-[#8a8a92]">
-                  2025 — PRESENT
-                </span>
-              </div>
+            {/* ================= 02. EXPERIENCE ================= */}
+            <section className="pt-12">
+              <SectionHeader
+                index="02"
+                label="Experience"
+                title="Roles & Organizations"
+                subtitle="Technical leadership in student governance, independent web development, and organizational systems management."
+                right={
+                  <span className="animate-on-scroll font-mono text-xs uppercase tracking-[0.2em] text-[#8a8a8a]">
+                    2025 — Present
+                  </span>
+                }
+              />
 
-              <div className="mt-10 ml-1.5 border-l border-[#2a2a30] pl-6 sm:pl-10">
-                <div className="space-y-12">
+              <div className="animate-on-scroll relative mt-12 ml-2 pl-8 sm:pl-12">
+                {/* Timeline line */}
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-0 h-full w-px border-l border-dotted border-[#3a3a3a]"
+                />
+
+                <div className="space-y-6">
                   {Experiences.map((entry, i) => (
                     <div key={i} className="relative">
-                      <span
-                        className={`absolute -left-7.25 top-1.5 h-2.5 w-2.5 rounded-full border sm:-left-11.25 ${
-                          entry.current
-                            ? "border-[#f4f4f5] bg-[#f4f4f5]"
-                            : "border-[#2a2a30] bg-[#0c0c0f]"
-                        }`}
-                      />
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs text-[#8a8a92]">
-                          {entry.date}
-                        </span>
-                        {entry.current && (
-                          <span className="rounded-full border border-[#2a2a30] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#8a8a92]">
-                            Current
-                          </span>
+                      {/* Timeline node: red + pulse = current, hollow ring = past */}
+                      <span className="absolute -left-8 top-6.5 z-10 flex h-3 w-3 -translate-x-[calc(50%-0.5px)] items-center justify-center sm:-left-12 sm:top-7.5">
+                        {entry.current ? (
+                          <>
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d71921] opacity-60" />
+                            <span className="relative h-3 w-3 rounded-full bg-[#d71921]" />
+                          </>
+                        ) : (
+                          <span className="h-3 w-3 rounded-full border border-[#5a5a5a] bg-[#0c0c0f]" />
                         )}
+                      </span>
+
+                      <div
+                        className={`animate-on-scroll bg-[#0c0c0f] p-6 transition duration-200 hover:border-[#3a3a3a] sm:p-7 ${WIDGET}`}
+                      >
+                        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.15em] text-[#8a8a8a]">
+                          <span>{entry.date}</span>
+                          {entry.current && (
+                            <span className="rounded-full border border-[#2a2a2a] px-2.5 py-0.5 text-[10px] text-[#f5f5f5]">
+                              Current
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="mt-3 font-pixel text-lg font-bold text-[#f5f5f5] sm:text-xl">
+                          {entry.title}
+                        </h3>
+                        <p className="mt-1 font-mono text-xs text-[#9a9a9a] sm:text-sm">
+                          {entry.position}
+                        </p>
+                        <p className="mt-4 max-w-2xl font-mono text-xs leading-relaxed text-[#d4d4d4] sm:text-sm">
+                          {entry.description}
+                        </p>
                       </div>
-                      <h3 className="mt-1 font-pixel text-base font-bold text-[#f4f4f5] sm:text-xl">
-                        {entry.title}
-                      </h3>
-                      <p className="mt-0.5 font-mono text-xs text-[#a0a0a8] sm:text-sm">
-                        {entry.position}
-                      </p>
-                      <p className="mt-3 max-w-2xl font-mono text-xs leading-relaxed text-[#d4d4d8] sm:text-sm">
-                        {entry.description}
-                      </p>
                     </div>
                   ))}
                 </div>
               </div>
             </section>
 
-            {/* ================= 03. PROJECTS — EDITORIAL INDEX & PREVIEW STAGE ================= */}
-            <section className="animate-on-scroll border-t border-[#1f1f24] pt-12">
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                <div>
-                  <span className="font-pixel text-xs uppercase tracking-wider text-[#8a8a92]">
-                    03 / Selected Work
-                  </span>
-                  <h2 className="mt-2 font-pixel text-2xl font-bold text-[#f4f4f5] sm:text-3xl">
-                    Featured Projects
-                  </h2>
-                </div>
-
-                <Link
-                  to="/projects"
-                  className="inline-flex items-center gap-1.5 font-mono text-xs text-[#8a8a92] transition duration-150 hover:translate-x-0.5 hover:text-[#f4f4f5] sm:text-sm"
-                >
-                  View archive
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
+            {/* ================= 03. PROJECTS ================= */}
+            <section className="pt-12">
+              <SectionHeader
+                index="03"
+                label="Selected Work"
+                title="Featured Projects"
+                subtitle="End-to-end web applications, institutional platforms, and academic productivity tools."
+                right={<PillLink to="/projects">View archive</PillLink>}
+              />
 
               <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
                 {projects.map((project, idx) => (
-                  <Link
-                    key={project.title}
-                    to="/projects"
-                    className="group flex flex-col justify-between border border-[#1f1f24] bg-[#101014] transition duration-200 hover:border-[#2a2a30] hover:bg-[#121217]"
-                  >
-                    <div>
-                      {/* Card Image Frame */}
-                      <div className="aspect-16/10 w-full overflow-hidden border-b border-[#1f1f24] bg-[#0c0c0f]">
+                  <div key={project.title} className="animate-on-scroll flex">
+                    <Link
+                      to="/projects"
+                      className={`group flex w-full flex-col bg-[#0c0c0f] p-3 transition duration-200 hover:border-[#3a3a3a] ${WIDGET}`}
+                    >
+                      {/* Image frame */}
+                      <div className="aspect-16/10 w-full overflow-hidden rounded-2xl bg-[#0c0c0f]">
                         <img
                           src={project.image}
                           alt={project.title}
-                          className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.02]"
+                          className="h-full w-full object-cover transition duration-300 ease-out group-hover:scale-[1.03]"
                         />
                       </div>
 
-                      {/* Card Content */}
-                      <div className="p-6 sm:p-7">
-                        <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#8a8a92]">
-                          <span>0{idx + 1}</span>
-                          <span>{project.role}</span>
+                      {/* Content */}
+                      <div className="flex flex-1 flex-col p-4 sm:p-5">
+                        <div className="flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.15em] text-[#8a8a8a]">
+                          <span className="text-[#f5f5f5]">
+                            {String(idx + 1).padStart(2, "0")}
+                          </span>
+                          <span className="rounded-full border border-[#2a2a2a] px-2.5 py-1">
+                            {project.role}
+                          </span>
                         </div>
 
-                        <div className="mt-3 flex items-center justify-between gap-3">
-                          <h3 className="font-pixel text-lg font-bold tracking-tight text-[#f4f4f5] sm:text-xl">
-                            {project.title}
-                          </h3>
-                          <ArrowUpRight className="h-4 w-4 shrink-0 text-[#8a8a92] transition duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#f4f4f5]" />
-                        </div>
+                        <h3 className="mt-4 font-pixel text-lg font-bold tracking-tight text-[#f5f5f5] sm:text-xl">
+                          {project.title}
+                        </h3>
 
-                        <p className="mt-3 font-mono text-xs leading-relaxed text-[#a0a0a8] sm:text-sm">
+                        <p className="mt-3 font-mono text-xs leading-relaxed text-[#9a9a9a] sm:text-sm">
                           {project.description}
                         </p>
-                      </div>
-                    </div>
 
-                    {/* Card Footer */}
-                    <div className="flex items-center justify-between border-t border-[#1f1f24] px-6 py-3.5 font-mono text-xs text-[#8a8a92] transition group-hover:text-[#f4f4f5] sm:px-7">
-                      <span>View project</span>
-                      <ArrowRight className="h-3.5 w-3.5 transition duration-150 group-hover:translate-x-0.5" />
-                    </div>
-                  </Link>
+                        <div className="mt-auto flex items-center justify-between pt-6 font-mono text-xs text-[#8a8a8a] transition duration-200 group-hover:text-[#f5f5f5]">
+                          <span>View project</span>
+                          <CircleArrow />
+                        </div>
+                      </div>
+                    </Link>
+                  </div>
                 ))}
               </div>
             </section>
 
-            {/* ================= 04. TECH STACK — 3-COLUMN CATEGORIZED GRID ================= */}
-            <section className="animate-on-scroll border-t border-[#1f1f24] pt-12">
-              <div className="flex items-baseline justify-between">
-                <span className="font-pixel text-xs uppercase tracking-wider text-[#8a8a92]">
-                  04 / Stack &amp; Tools
-                </span>
-                <Link
-                  to="/tech-stack"
-                  className="inline-flex items-center gap-1 font-mono text-xs text-[#8a8a92] transition duration-150 hover:translate-x-0.5 hover:text-[#f4f4f5]"
-                >
-                  Full breakdown
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
+            {/* ================= 04. TECH STACK ================= */}
+            <section className="pt-12">
+              <SectionHeader
+                index="04"
+                label="Stack & Tools"
+                title="Tech Stack"
+                subtitle="Core programming languages, frontend frameworks, and development tooling utilized in production."
+                right={<PillLink to="/tech-stack">Full breakdown</PillLink>}
+              />
 
-              <div className="mt-10 grid grid-cols-1 divide-y divide-[#1f1f24] border-y border-[#1f1f24] md:grid-cols-3 md:divide-x md:divide-y-0">
-                <div className="py-6 md:px-6 md:first:pl-0">
-                  <p className="font-mono text-xs uppercase tracking-wider text-[#8a8a92]">
-                    01. Languages
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {languages.map((language) => (
-                      <TechPill
-                        key={language}
-                        logoSrc={getTechLogo(language)}
-                        label={language}
-                      />
-                    ))}
-                  </div>
-                </div>
+              <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+                {stackColumns.map((col) => (
+                  <div
+                    key={col.label}
+                    className={`animate-on-scroll bg-[#0c0c0f] p-6 ${WIDGET}`}
+                  >
+                    <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-[#8a8a8a]">
+                      <span>{col.label}</span>
+                      <span className="grid h-7 w-7 place-items-center rounded-full border border-[#2a2a2a] text-[10px] text-[#f5f5f5]">
+                        {String(col.items.length).padStart(2, "0")}
+                      </span>
+                    </div>
 
-                <div className="py-6 md:px-6">
-                  <p className="font-mono text-xs uppercase tracking-wider text-[#8a8a92]">
-                    02. Frameworks
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {frameworks.map((framework) => (
-                      <TechPill
-                        key={framework}
-                        logoSrc={getTechLogo(framework)}
-                        label={framework}
-                      />
-                    ))}
-                  </div>
-                </div>
+                    <div className="my-5 h-0 border-t border-dotted border-[#3a3a3a]" />
 
-                <div className="py-6 md:px-6 md:last:pr-0">
-                  <p className="font-mono text-xs uppercase tracking-wider text-[#8a8a92]">
-                    03. Tooling
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {tools.map((tool) => (
-                      <TechPill
-                        key={tool}
-                        logoSrc={getTechLogo(tool)}
-                        label={tool}
-                      />
-                    ))}
+                    <div className="flex flex-wrap gap-2">
+                      {col.items.map((item) => (
+                        <TechPill
+                          key={item}
+                          logoSrc={getTechLogo(item)}
+                          label={item}
+                        />
+                      ))}
+                    </div>
                   </div>
-                </div>
+                ))}
               </div>
             </section>
 
-            {/* ================= 05. EDUCATION — SIDE-BY-SIDE DUAL CARDS ================= */}
-            <section className="animate-on-scroll border-t border-[#1f1f24] pt-12">
-              <div className="flex items-baseline justify-between">
-                <span className="font-pixel text-xs uppercase tracking-wider text-[#8a8a92]">
-                  05 / Education
-                </span>
-                <Link
-                  to="/education"
-                  className="inline-flex items-center gap-1 font-mono text-xs text-[#8a8a92] transition duration-150 hover:translate-x-0.5 hover:text-[#f4f4f5]"
-                >
-                  Academic details
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
+            {/* ================= 05. EDUCATION ================= */}
+            <section className="pt-12">
+              <SectionHeader
+                index="05"
+                label="Education"
+                title="Academic Track"
+                subtitle="Formal academic foundation in computer science principles and information and communications technology."
+                right={<PillLink to="/education">Academic details</PillLink>}
+              />
 
               <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-                {Education.map((entry, i) => (
-                  <div
-                    key={i}
-                    className="flex flex-col justify-between border border-[#1f1f24] p-6 transition duration-200 hover:border-[#2a2a30] sm:p-8"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between font-mono text-xs text-[#8a8a92]">
-                        <span>{entry.tag}</span>
-                        <span>{entry.date}</span>
+                {Education.map((entry, i) => {
+                  const active = i === 0;
+                  return (
+                    <div
+                      key={i}
+                      className={`animate-on-scroll flex min-h-56 flex-col justify-between rounded-3xl border p-6 transition duration-200 sm:p-8 ${
+                        active
+                          ? "border-[#f5f5f5] bg-[#f5f5f5] text-black"
+                          : "border-[#1f1f1f] bg-[#0c0c0f] text-[#f5f5f5] hover:border-[#3a3a3a]"
+                      }`}
+                    >
+                      <div>
+                        <div
+                          className={`flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.15em] ${
+                            active ? "text-black/60" : "text-[#8a8a8a]"
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            {active && (
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#d71921]" />
+                            )}
+                            {entry.tag}
+                          </span>
+                          <span>{entry.date}</span>
+                        </div>
+                        <h3 className="mt-6 font-pixel text-lg font-bold leading-snug sm:text-xl">
+                          {entry.degree}
+                        </h3>
                       </div>
-                      <h3 className="mt-5 font-pixel text-base font-bold leading-snug text-[#f4f4f5] sm:text-lg">
-                        {entry.degree}
-                      </h3>
+                      <p
+                        className={`mt-8 border-t border-dotted pt-4 font-mono text-xs sm:text-sm ${
+                          active
+                            ? "border-black/30 text-black/70"
+                            : "border-[#3a3a3a] text-[#9a9a9a]"
+                        }`}
+                      >
+                        {entry.school}
+                      </p>
                     </div>
-                    <p className="mt-6 border-t border-[#1f1f24] pt-4 font-mono text-xs text-[#a0a0a8] sm:text-sm">
-                      {entry.school}
-                    </p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </section>
 
-            {/* ================= 06. GITHUB ACTIVITY — FRAMED LEDGER ================= */}
-            <section className="animate-on-scroll border-t border-[#1f1f24] pt-12">
-              <div className="flex items-baseline justify-between">
-                <span className="font-pixel text-xs uppercase tracking-wider text-[#8a8a92]">
-                  06 / Open Source Activity
-                </span>
-                <a
-                  href="https://github.com/eli-fstn"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-xs text-[#8a8a92] transition hover:text-[#f4f4f5]"
-                >
-                  @eli-fstn
-                  <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
-              </div>
+            {/* ================= 06. GITHUB ================= */}
+            <section className="pt-12">
+              <SectionHeader
+                index="06"
+                label="Open Source Activity"
+                title="GitHub Contributions"
+                subtitle="Commit history and coding activity on GitHub."
+                right={
+                  <div className="animate-on-scroll self-start sm:self-auto">
+                    <a
+                      href="https://github.com/eli-fstn"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group inline-flex items-center gap-2 rounded-full border border-[#2a2a2a] px-4 py-2 font-mono text-xs text-[#f5f5f5] transition duration-200 hover:border-[#f5f5f5] hover:bg-[#f5f5f5] hover:text-black"
+                    >
+                      @eli-fstn
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                }
+              />
 
-              <div className="mt-8 border border-[#1f1f24] p-5 sm:p-8">
-                <div className="w-full overflow-hidden font-mono text-[#8a8a92] [&_svg]:h-auto [&_svg]:w-full [&_svg]:max-w-full">
+              <div
+                className={`animate-on-scroll mt-10 bg-[#0c0c0f] p-5 sm:p-8 ${WIDGET}`}
+              >
+                <div className="w-full overflow-hidden font-mono text-[#8a8a8a] [&_svg]:h-auto [&_svg]:w-full [&_svg]:max-w-full">
                   <a
                     href="https://github.com/eli-fstn"
                     target="_blank"
@@ -611,35 +848,56 @@ function Dashboard() {
               </div>
             </section>
 
-            {/* ================= 07. MINIMALIST CONTACT CTA ================= */}
-            <section className="animate-on-scroll border-t border-[#1f1f24] pt-20 pb-10">
-              <p className="font-mono text-xs uppercase tracking-widest text-[#8a8a92]">
-                Next Steps
-              </p>
-              <h2 className="mt-3 font-pixel text-3xl font-bold tracking-tight text-[#f4f4f5] sm:text-5xl">
-                Let&apos;s build something together.
-              </h2>
-              <p className="mt-4 max-w-lg font-mono text-sm leading-relaxed text-[#a0a0a8]">
-                Have a project in mind, want to collaborate, or just want to say
-                hello? My inbox is always open.
-              </p>
+            {/* ================= 07. CONTACT ================= */}
+            <section className="pt-12 pb-10">
+              <div className="animate-on-scroll flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#8a8a8a]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#d71921]" />
+                <span>Next Steps</span>
+                <span className="h-0 flex-1 border-t border-dotted border-[#3a3a3a]" />
+                <span className="text-[#f5f5f5]">07</span>
+              </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-6">
-                <a
-                  href="mailto:festinelijah@gmail.com?subject=Collaboration"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#f4f4f5] px-6 py-3 font-mono text-xs font-semibold text-[#0c0c0f] transition duration-200 hover:bg-white/90 sm:text-sm"
-                >
-                  <Mail className="h-4 w-4" />
-                  festinelijah@gmail.com
-                </a>
+              <div className="animate-on-scroll relative mt-8 overflow-hidden rounded-4xl border border-[#1f1f1f] bg-[#0c0c0f] p-8 sm:p-14">
+                {/* full dot-matrix texture, faded toward the left */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    ...DOT_BG,
+                    maskImage:
+                      "linear-gradient(to left, black, transparent 75%)",
+                    WebkitMaskImage:
+                      "linear-gradient(to left, black, transparent 75%)",
+                  }}
+                />
 
-                <Link
-                  to="/socials"
-                  className="inline-flex items-center gap-1 font-mono text-xs text-[#8a8a92] transition hover:text-[#f4f4f5] sm:text-sm"
-                >
-                  All socials
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
+                <div className="relative">
+                  <h2 className="font-pixel text-3xl font-bold tracking-tight text-[#f5f5f5] sm:text-5xl">
+                    Let&apos;s build something together.
+                  </h2>
+                  <p className="mt-5 max-w-lg font-mono text-sm leading-relaxed text-[#9a9a9a]">
+                    Have a project in mind, want to collaborate, or just want to say
+                    hello? My inbox is always open.
+                  </p>
+
+                  <div className="mt-10 flex flex-wrap items-center gap-4">
+                    <a
+                      href="mailto:festinelijah@gmail.com?subject=Collaboration"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#f5f5f5] px-6 py-3 font-mono text-xs font-semibold text-black transition duration-200 hover:bg-white hover:shadow-[0_0_0_4px_rgba(255,255,255,0.12)] sm:text-sm"
+                    >
+                      <Mail className="h-4 w-4" />
+                      festinelijah@gmail.com
+                    </a>
+
+                    <Link
+                      to="/socials"
+                      className="group inline-flex items-center gap-2 rounded-full border border-[#2a2a2a] px-5 py-3 font-mono text-xs text-[#f5f5f5] transition duration-200 hover:border-[#f5f5f5] sm:text-sm"
+                    >
+                      All socials
+                      <ArrowUpRight className="h-4 w-4 transition duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </Link>
+                  </div>
+                </div>
               </div>
             </section>
           </div>
