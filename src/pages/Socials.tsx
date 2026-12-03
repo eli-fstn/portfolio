@@ -55,7 +55,7 @@ function Socials() {
 
         <div className="mt-14 space-y-6">
           {/* Direct contact widget */}
-          <div className="animate-on-scroll relative overflow-hidden rounded-[2rem] border border-[#1f1f1f] bg-[#0b0b0b] p-6 sm:p-10">
+          <div className="animate-on-scroll relative overflow-hidden rounded-4xl border border-[#1f1f1f] bg-[#0b0b0b] p-6 sm:p-10">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
