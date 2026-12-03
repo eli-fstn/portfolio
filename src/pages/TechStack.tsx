@@ -1,19 +1,23 @@
-import { Link } from "react-router-dom";
-import { useEffect, useRef } from "react"
+import { useEffect, useRef } from "react";
 import { getTechLogo, getTechStack } from "../data/portfolio.ts";
 import TechPill from "../components/ui/TechPill";
-import { ArrowLeft } from "lucide-react";
 import Footer from "../components/layout/Footer";
+import PageHeader from "../components/ui/PageHeader";
+
+const WIDGET = "rounded-3xl border border-[#1f1f1f] bg-[#0b0b0b]";
 
 function TechStack() {
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const { languages, frameworks, tools, currentLearning } = getTechStack();
+
   const categories = [
-    { label: "Currently Learning", items: currentLearning },
-    { label: "Languages", items: languages },
-    { label: "Frameworks", items: frameworks },
-    { label: "Tools", items: tools },
+    { label: "Currently Learning", items: currentLearning, live: true },
+    { label: "Languages", items: languages, live: false },
+    { label: "Frameworks", items: frameworks, live: false },
+    { label: "Tools", items: tools, live: false },
   ];
+
+  const total = categories.reduce((sum, c) => sum + c.items.length, 0);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -29,7 +33,7 @@ function TechStack() {
           }
         });
       },
-      { threshold: 0.2 }
+      { threshold: 0.1 }
     );
 
     const elements = root.querySelectorAll(".animate-on-scroll");
@@ -39,67 +43,64 @@ function TechStack() {
   }, []);
 
   return (
-    <div ref={sectionRef} className="relative z-0 bg-[#0c0c0f] min-h-screen overflow-x-hidden">
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pt-8 sm:px-8 sm:pt-10 md:px-12 md:pt-14 lg:px-20 lg:pt-20">
-        <Link to="/" className="animate-on-scroll mb-10 inline-flex items-center text-sm font-mono text-[#a0a0a8] transition duration-200 hover:text-[#f4f4f5]">
-          <span>
-            <ArrowLeft size={13} className="mr-1" />
-          </span>
-          go back
-        </Link>
-
-        {/* Background Elements */}
-        <div
-          className="
-            pointer-events-none
-            fixed top-0 left-0
-            h-72 w-72 sm:h-80 sm:w-80 md:h-96 md:w-96
-            -z-10
-            bg-[radial-gradient(#2a2a30_1px,transparent_1px)]
-            bg-size-[15px_15px]
-            mask-[linear-gradient(135deg,black_0%,transparent_75%)]
-            [-webkit-mask-image:linear-gradient(135deg,black_0%,transparent_70%)]
-          "
-        />
-        <div
-          className="
-            pointer-events-none
-            fixed bottom-0 right-0
-            h-72 w-72 sm:h-80 sm:w-80 md:h-96 md:w-96
-            -z-10
-            bg-[radial-gradient(#2a2a30_1px,transparent_1px)]
-            bg-size-[15px_15px]
-            mask-[linear-gradient(315deg,black_0%,transparent_75%)]
-            [-webkit-mask-image:linear-gradient(315deg,black_0%,transparent_70%)]
-          "
+    <div
+      ref={sectionRef}
+      className="min-h-screen overflow-x-hidden bg-[#050505] text-[#f5f5f5]"
+    >
+      <div className="mx-auto w-full max-w-5xl px-6 pt-10 sm:px-10 sm:pt-14 md:px-14">
+        <PageHeader
+          label="Capabilities"
+          title="Tech Stack"
+          subtitle="The languages, frameworks, libraries, and tools I use to build my projects."
+          count={total}
         />
 
-        {/* Header */}
-        <div className="animate-on-scroll flex flex-col gap-5">
-          <p className="text-[#f4f4f5] font-pixel text-[1.5rem] sm:text-[2rem]">tech stack</p>
-          <p className="text-[#a0a0a8] text-xs sm:text-sm font-mono">The languages, frameworks, libraries, and tools I use to build my projects.</p>
-        </div>
+        {/* Category widgets: first and last span the full width */}
+        <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2">
+          {categories.map(({ label, items, live }, idx) => (
+            <section
+              key={label}
+              className={`animate-on-scroll p-6 sm:p-8 ${WIDGET} ${
+                idx === 0 || idx === categories.length - 1 ? "md:col-span-2" : ""
+              }`}
+            >
+              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-[#8a8a8a]">
+                <span className="inline-flex items-center gap-2">
+                  {live && (
+                    <span className="relative flex h-2 w-2">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d71921] opacity-70" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#d71921]" />
+                    </span>
+                  )}
+                  <span className={live ? "text-[#f5f5f5]" : ""}>{label}</span>
+                </span>
 
-        {/* Main Content */}
-        <div className="mt-20 flex flex-col gap-15">
-          {categories.map(({ label, items }) => (
-            <div key={label} className="animate-on-scroll">
-              <p className={`text-[#a0a0a8] font-mono uppercase text-xs sm:text-sm`}>{label}</p>
-              <div className="mt-5 flex flex-wrap gap-3">
+                <span className="grid h-7 w-7 place-items-center rounded-full border border-[#2a2a2a] text-[10px] text-[#f5f5f5]">
+                  {String(items.length).padStart(2, "0")}
+                </span>
+              </div>
+
+              <div className="my-6 h-0 border-t border-dotted border-[#3a3a3a]" />
+
+              <div className="flex flex-wrap gap-2.5">
                 {items.map((tech) => (
-                  <TechPill key={tech} logoSrc={getTechLogo(tech)} label={tech} />
+                  <TechPill
+                    key={tech}
+                    logoSrc={getTechLogo(tech)}
+                    label={tech}
+                  />
                 ))}
               </div>
-            </div>
+            </section>
           ))}
         </div>
 
-        <div className="mt-20">
+        <div className="mt-24 pt-8">
           <Footer />
-        </div>        
+        </div>
       </div>
     </div>
-  )
+  );
 }
 
-export default TechStack
+export default TechStack;
