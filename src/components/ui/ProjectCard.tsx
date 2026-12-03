@@ -48,7 +48,7 @@ export default function ProjectCard({ items }: CardProps) {
           <div className="">
             <div className="flex justify-between items-center">
               <p className="font-pixel font-bold text-[#f4f4f5] text-xl lg:text-[1.5rem]">{item.title}</p>
-              <p className="font-pixel font-bold text-[#8a8a92] text-xs md:text-sm">{item.type}</p>
+              <p className="font-pixel font-semibold text-[#8a8a92] text-xs md:text-sm">{item.type}</p>
             </div>
             <div className="flex flex-row flex-wrap gap-1 my-1">
               {item.stack.map((tech) => (

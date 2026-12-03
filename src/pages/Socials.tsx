@@ -1,14 +1,22 @@
-import { Link } from "react-router-dom";
-import { ArrowUpRight, ArrowLeft, Mail } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 import Footer from "../components/layout/Footer";
-import Button from "../components/ui/Button";
+import PageHeader from "../components/ui/PageHeader";
 import { useEffect, useRef } from "react";
 import { getSocialMedias } from "../data/portfolio.ts";
+
+const WIDGET = "rounded-3xl border border-[#1f1f1f] bg-[#0b0b0b]";
+
+/* Dot-matrix texture */
+const DOT_BG: React.CSSProperties = {
+  backgroundImage:
+    "radial-gradient(circle, rgba(255,255,255,0.14) 1px, transparent 1px)",
+  backgroundSize: "16px 16px",
+};
 
 function Socials() {
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const socialMedias = getSocialMedias();
-  
+
   useEffect(() => {
     window.scrollTo(0, 0);
     const root = sectionRef.current;
@@ -23,7 +31,7 @@ function Socials() {
           }
         });
       },
-      { threshold: 0.2 }
+      { threshold: 0.1 }
     );
 
     const elements = root.querySelectorAll(".animate-on-scroll");
@@ -32,101 +40,96 @@ function Socials() {
     return () => observer.disconnect();
   }, []);
 
-  const sendEmail = () => {
-    window.open("mailto:festinelijah@gmail.com?subject=Collaboration", "_blank");
-  };
-
   return (
-    <div ref={sectionRef} className="relative z-0 bg-[#0c0c0f] min-h-screen overflow-x-hidden">
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pt-8 sm:px-8 sm:pt-10 md:px-12 md:pt-14 lg:px-20 lg:pt-20">
-        <Link to="/" className="animate-on-scroll mb-10 inline-flex items-center text-sm font-mono text-[#a0a0a8] transition duration-200 hover:text-[#f4f4f5]">
-          <span>
-            <ArrowLeft size={13} className="mr-1" />
-          </span>
-          go back
-        </Link>
-
-        {/* Background Elements */}
-        <div
-          className="
-            pointer-events-none
-            fixed top-0 left-0
-            h-72 w-72 sm:h-80 sm:w-80 md:h-96 md:w-96
-            -z-10
-            bg-[radial-gradient(#2a2a30_1px,transparent_1px)]
-            bg-size-[15px_15px]
-            mask-[linear-gradient(135deg,black_0%,transparent_75%)]
-            [-webkit-mask-image:linear-gradient(135deg,black_0%,transparent_70%)]
-          "
-        />
-        <div
-          className="
-            pointer-events-none
-            fixed bottom-0 right-0
-            h-72 w-72 sm:h-80 sm:w-80 md:h-96 md:w-96
-            -z-10
-            bg-[radial-gradient(#2a2a30_1px,transparent_1px)]
-            bg-size-[15px_15px]
-            mask-[linear-gradient(315deg,black_0%,transparent_75%)]
-            [-webkit-mask-image:linear-gradient(315deg,black_0%,transparent_70%)]
-          "
+    <div
+      ref={sectionRef}
+      className="min-h-screen overflow-x-hidden bg-[#050505] text-[#f5f5f5]"
+    >
+      <div className="mx-auto w-full max-w-5xl px-6 pt-10 sm:px-10 sm:pt-14 md:px-14">
+        <PageHeader
+          label="Connect"
+          title="Socials"
+          subtitle="Find me online and connect with me through my social platforms."
+          count={socialMedias.length}
         />
 
-        {/* Header */}
-        <div className="animate-on-scroll flex flex-col gap-5">
-          <p className="text-[#f4f4f5] font-pixel text-[1.5rem] sm:text-[2rem]">socials</p>
-          <p className="text-[#a0a0a8] text-xs sm:text-sm font-mono">Find me online and connect with me through my social platforms.</p>
-        </div>
-        
-        <div className="animate-on-scroll mt-20">
+        <div className="mt-14 space-y-6">
+          {/* Direct contact widget */}
+          <div className="animate-on-scroll relative overflow-hidden rounded-4xl border border-[#1f1f1f] bg-[#0b0b0b] p-6 sm:p-10">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                ...DOT_BG,
+                maskImage: "linear-gradient(to left, black, transparent 70%)",
+                WebkitMaskImage:
+                  "linear-gradient(to left, black, transparent 70%)",
+              }}
+            />
 
-          <div className="mb-20 rounded-xl border border-[#2a2a30] bg-[#151518]/80 p-5 sm:p-6">
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-[2fr_1fr] md:items-center">
-              <div className="min-w-0">
-                <p className="text-[#f4f4f5] font-bold font-pixel text-[1.25rem] sm:text-[1.5rem]">let's get in touch</p>
-                <p className="mt-1 text-[#a0a0a8] font-mono text-xs sm:text-sm leading-relaxed">Whether you have a project in mind, want to collaborate, or simply want to connect, feel free to reach out.</p>
+            <div className="relative flex flex-col justify-between gap-8 sm:flex-row sm:items-center">
+              <div>
+                <p className="font-pixel text-xl font-bold text-[#f5f5f5] sm:text-2xl">
+                  Direct Inquiry
+                </p>
+                <p className="mt-2 max-w-md font-mono text-xs leading-relaxed text-[#9a9a9a] sm:text-sm">
+                  Whether you have a project in mind, want to collaborate, or
+                  just want to reach out.
+                </p>
               </div>
-              <div className="mt-5 md:mt-0 flex flex-col items-start justify-center md:items-end">
-                <Button
-                  text={
-                    <>
-                      <Mail className="mr-2 w-3 h-3 md:w-4 md:h-4" />
-                      Get in touch
-                    </>
-                  }
-                  typography="font-mono text-xs md:text-sm text-black font-semibold"
-                  dimensions="px-4 py-2 md:px-6 md:py-3"
-                  designs="bg-white rounded-md"
-                  disabled={false}
-                  onClick={sendEmail}
-                />
-                <a href="mailto:festinelijah@gmail.com" className="mt-3 break-all text-xs sm:text-sm font-mono text-[#a0a0a8] transition duration-200 hover:text-[#f4f4f5]">festinelijah@gmail.com</a>
-              </div>
+
+              <a
+                href="mailto:festinelijah@gmail.com?subject=Collaboration"
+                className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-[#f5f5f5] px-6 py-3 font-mono text-xs font-semibold text-black transition duration-200 hover:bg-white hover:shadow-[0_0_0_4px_rgba(255,255,255,0.12)] sm:self-auto sm:text-sm"
+              >
+                <Mail className="h-4 w-4" />
+                festinelijah@gmail.com
+              </a>
             </div>
           </div>
 
+          {/* Channels: each one is a clickable widget */}
           {socialMedias.map((entry, i) => (
-            <div key={i} className="animate-on-scroll border-y border-y-[#2a2a30] py-5 sm:py-6">
-              <div className="mb-1 flex gap-1 sm:flex-row items-center justify-between">
-                <p className="text-base font-pixel text-[#f4f4f5] font-bold sm:text-xl">{entry.platform}</p>
-                <a href={entry.link} target="_blank" rel="noferrer" className="flex flex-row items-center text-xs sm:text-sm font-mono text-[#a0a0a8] transition duration-200 hover:text-[#f4f4f5] break-all">
-                  {entry.username}
-                  <span>
-                    <ArrowUpRight size={13} className="ml-1" />
-                  </span>
-                </a>
+            <a
+              key={i}
+              href={entry.link}
+              target="_blank"
+              rel="noreferrer"
+              className={`animate-on-scroll group flex items-center justify-between gap-6 p-6 transition duration-300 hover:border-[#3a3a3a] hover:bg-[#101010] sm:p-8 ${WIDGET}`}
+            >
+              <div className="flex min-w-0 items-start gap-5 sm:gap-8">
+                <span className="pt-1 font-mono text-[11px] uppercase tracking-[0.2em] text-[#8a8a8a]">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+
+                <div className="min-w-0">
+                  <p className="font-pixel text-lg font-bold text-[#f5f5f5] sm:text-xl">
+                    {entry.platform}
+                  </p>
+                  <p className="mt-1 font-mono text-xs text-[#8a8a8a] sm:text-sm">
+                    {entry.username}
+                  </p>
+                  {entry.description && (
+                    <p className="mt-3 max-w-xl font-mono text-xs leading-relaxed text-[#9a9a9a] sm:text-sm">
+                      {entry.description}
+                    </p>
+                  )}
+                </div>
               </div>
-              <p className="text-[#a0a0a8] font-mono text-xs sm:text-base">{entry.description}</p>
-            </div>
+
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#2a2a2a] text-[#f5f5f5] transition duration-200 group-hover:border-[#f5f5f5] group-hover:bg-[#f5f5f5] group-hover:text-black">
+                <ArrowUpRight className="h-4 w-4" />
+              </span>
+            </a>
           ))}
         </div>
 
-        <div className="mt-20">
+        <div className="mt-24 pt-8">
           <Footer />
         </div>
       </div>
     </div>
-  )
+  );
 }
 
-export default Socials
+export default Socials;

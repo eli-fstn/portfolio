@@ -1,27 +1,29 @@
-import { BadgeCheck, ArrowUpRight, MapPin, ArrowRight, Mail } from "lucide-react"
-import { useEffect, useRef } from "react";
-import profile from "../assets/elijah-festin.jpeg";
-import profile2 from "../assets/yuta.jpg";
+import { ArrowUpRight, ArrowRight, Mail } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import TechPill from "../components/ui/TechPill";
 import { GitHubCalendar } from "react-github-calendar";
 import Footer from "../components/layout/Footer";
-import PixelTransition from "../components/ui/PixelTransition";
 import kabsupanion from "../assets/projects/kabsupanion/Kabsupanion.png";
 import echo from "../assets/projects/echo-gwa-calculator/Echo.png";
-import CoverflowCarousel from "../components/ui/CoverflowCarousel";
+import oits from "../assets/projects/csg-oits/oits.png";
 import { getTechLogo, getTechStack } from "../data/portfolio";
-import Button from "../components/ui/Button";
+import IntroScreen from "../components/ui/IntroScreen";
+import ReflectiveCard from "../components/ui/ReflectiveCard.tsx";
+import profile from "../assets/elijah-festin.jpeg";
+import GlitchBackground from "../components/ui/GlicthBackground.tsx";
 
 interface EducationEntry {
   date: string;
   degree: string;
   school: string;
+  tag: string;
 }
 
 interface Socials {
   platform: string;
   username: string;
+  url: string;
 }
 
 interface Experience {
@@ -29,63 +31,226 @@ interface Experience {
   position: string;
   date: string;
   description: string;
+  current?: boolean;
+}
+
+const INTRO_STORAGE_KEY = "elijah_portfolio_intro_seen";
+const SCROLL_STORAGE_KEY = "elijah_portfolio_scroll_y";
+
+/* ---------- Nothing-style design tokens ----------
+   black #050505 | white #f5f5f5 | muted #8a8a8a | line #1f1f1f | red #d71921 (used sparingly) */
+const WIDGET = "rounded-3xl border border-[#1f1f1f] bg-[#0b0b0b]";
+
+/* Dot-matrix texture, drawn with a radial-gradient (no image needed) */
+const DOT_BG: React.CSSProperties = {
+  backgroundImage:
+    "radial-gradient(circle, rgba(255,255,255,0.14) 1px, transparent 1px)",
+  backgroundSize: "16px 16px",
+};
+
+function hasSeenIntro(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    return sessionStorage.getItem(INTRO_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+/* Section header: red status dot + label + dotted leader line + index */
+function SectionHeader({
+  index,
+  label,
+  title,
+  subtitle,
+  right,
+}: {
+  index: string;
+  label: string;
+  title: string;
+  subtitle: string;
+  right?: React.ReactNode;
+}) {
+  return (
+    <header>
+      <div className="animate-on-scroll flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#8a8a8a]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#d71921]" />
+        <span>{label}</span>
+        <span className="h-0 flex-1 border-t border-dotted border-[#3a3a3a]" />
+        <span className="text-[#f5f5f5]">{index}</span>
+      </div>
+
+      <div className="mt-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <h2 className="animate-on-scroll font-pixel text-3xl font-bold tracking-tight text-[#f5f5f5] sm:text-4xl">
+            {title}
+          </h2>
+          <p className="animate-on-scroll mt-3 max-w-xl font-mono text-xs leading-relaxed text-[#8a8a8a] sm:text-sm">
+            {subtitle}
+          </p>
+        </div>
+        {right}
+      </div>
+    </header>
+  );
+}
+
+/* Round arrow button, fills white on parent hover (parent needs `group`) */
+function CircleArrow() {
+  return (
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#2a2a2a] text-[#f5f5f5] transition duration-200 group-hover:border-[#f5f5f5] group-hover:bg-[#f5f5f5] group-hover:text-black">
+      <ArrowUpRight className="h-4 w-4" />
+    </span>
+  );
+}
+
+/* Small pill link used in section headers (wrapper handles scroll reveal so hover stays 200ms) */
+function PillLink({ to, children }: { to: string; children: React.ReactNode }) {
+  return (
+    <div className="animate-on-scroll self-start sm:self-auto">
+      <Link
+        to={to}
+        className="group inline-flex items-center gap-2 rounded-full border border-[#2a2a2a] px-4 py-2 font-mono text-xs text-[#f5f5f5] transition duration-200 hover:border-[#f5f5f5] hover:bg-[#f5f5f5] hover:text-black"
+      >
+        {children}
+        <ArrowRight className="h-3.5 w-3.5 transition duration-150 group-hover:translate-x-0.5" />
+      </Link>
+    </div>
+  );
 }
 
 function Dashboard() {
   const sectionRef = useRef<HTMLDivElement | null>(null);
   const { languages, frameworks, tools } = getTechStack();
 
+  const [showIntro, setShowIntro] = useState<boolean>(() => !hasSeenIntro());
+  const [showContent, setShowContent] = useState<boolean>(() => hasSeenIntro());
+
+  const handleIntroComplete = useCallback(() => {
+    try {
+      sessionStorage.setItem(INTRO_STORAGE_KEY, "true");
+    } catch {
+      // Ignore storage errors
+    }
+    setShowIntro(false);
+    setShowContent(true);
+  }, []);
+
+  useEffect(() => {
+    if (!showContent) return;
+
+    const savedY = sessionStorage.getItem(SCROLL_STORAGE_KEY);
+    if (savedY) {
+      const y = Number(savedY);
+      if (!Number.isNaN(y) && y > 0) {
+        requestAnimationFrame(() => window.scrollTo(0, y));
+      }
+    }
+
+    const handleScroll = () => {
+      try {
+        sessionStorage.setItem(SCROLL_STORAGE_KEY, String(window.scrollY));
+      } catch {
+        // Ignore storage errors
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [showContent]);
+
   const Education: EducationEntry[] = [
     {
-      date: "2025 - Present",
+      date: "2025 — Present",
       degree: "Bachelor of Science in Computer Science",
-      school: "Cavite State University - Imus Campus"
+      school: "Cavite State University – Imus City Campus",
+      tag: "TERTIARY",
     },
     {
-      date: "2023 - 2025",
+      date: "2023 — 2025",
       degree: "Information and Communication Technology (ICT)",
-      school: "St. Matthew Academy of Cavite"
+      school: "St. Matthew Academy of Cavite",
+      tag: "SENIOR HIGH",
     },
-  ]
+  ];
 
   const socialMedias: Socials[] = [
-    {platform: "Facebook", username: "Elijah Festin", },
-    {platform: "Instagram", username: "e.fstn_",},
-    {platform: "Github", username: "eli-fstn",},
-  ]
+    {
+      platform: "GitHub",
+      username: "@eli-fstn",
+      url: "https://github.com/eli-fstn",
+    },
+    {
+      platform: "Facebook",
+      username: "Elijah Festin",
+      url: "https://web.facebook.com/itz.thelijah/",
+    },
+    {
+      platform: "Instagram",
+      username: "@e.fstn_",
+      url: "https://www.instagram.com/e.fstn_/",
+    },
+  ];
 
   const Experiences: Experience[] = [
     {
       title: "Central Student Government (CSG)",
-      position: "Chairperson of Committee on Website Administration",
-      date: "2026 - Present",
-      description: "Currently leading the team in maintaining the CSG Online Information and Transparency System (OITS) and implementing new features."
+      position: "Chairperson, Committee on Website Administration",
+      date: "2026 — Present",
+      description:
+        "Leading the team in maintaining the CSG Online Information and Transparency System (OITS) and shipping new platform features.",
+      current: true,
     },
     {
       title: "Web Developer",
-      position: "Project-based",
-      date: "2025 - Present",
-      description: "Exploring web development through hands-on learning and self-directed projects, continuously building and growing as a developer."
+      position: "Independent / Project-Based",
+      date: "2025 — Present",
+      description:
+        "Building full-stack and frontend web applications through self-directed engineering and practical student tools.",
+      current: true,
     },
     {
       title: "Computer Science Clique (CSC)",
       position: "Internal Affairs Committee",
-      date: "2025 - 2026",
-      description: "Maintained and organized the organization's online documents, including Google Forms, certificates, and other digital records."
+      date: "2025 — 2026",
+      description:
+        "Managed and structured digital documentation, forms, certifications, and organizational records.",
     },
-  ]
+  ];
 
   const projects = [
-    { image: kabsupanion, title: "Kabsupanion", description: "A section-based student portal designed to organize academic tasks, schedules, and collaborative study materials." },
-    { image: echo, title: "Echo - GWA Calculator", description: "A GWA calculator that helps students predict their final GWA, and track their progress toward Latin honors before official grades are released." },
+    {
+      image: oits,
+      title: "CSG Online Information and Transparency System(OITS)",
+      role: "Team lead | Collaborator",
+      description:
+        "An official digital platform providing CvSU–Imus City students with centralized access to CSG information, services, and resources.",
+    },
+    {
+      image: kabsupanion,
+      title: "Kabsupanion",
+      role: "Front-end Dev",
+      description:
+        "A section-based student portal designed to organize academic tasks, schedules, and collaborative study materials.",
+    },
+    {
+      image: echo,
+      title: "Echo - GWA Calculator",
+      role: "Solo project",
+      description:
+        "A GWA calculator that helps students predict their final GWA and track their progress toward Latin honors before official grades are released.",
+    },
   ];
-  const carouselSlideWidth = Math.min(340, typeof window !== "undefined" ? window.innerWidth - 56 : 340);
 
-  const sendEmail = () => {
-    window.open("mailto:festinelijah@gmail.com?subject=Collaboration", "_blank");
-  };
+  const stackColumns = [
+    { label: "Languages", items: languages },
+    { label: "Frameworks", items: frameworks },
+    { label: "Tooling", items: tools },
+  ];
 
   useEffect(() => {
+    if (!showContent) return;
+
     const root = sectionRef.current;
     if (!root) return;
 
@@ -98,349 +263,650 @@ function Dashboard() {
           }
         });
       },
-      { threshold: 0.2 }
+      { threshold: 0.1 }
     );
 
     const elements = root.querySelectorAll(".animate-on-scroll");
     elements.forEach((el) => observer.observe(el));
 
     return () => observer.disconnect();
+  }, [showContent]);
+
+  const heroRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      hero.style.setProperty("--hero-parallax-y", "0px");
+      hero.style.setProperty("--hero-parallax-opacity", "1");
+      return;
+    }
+
+    let raf = 0;
+    let lastTime = performance.now();
+    let targetY = 0;
+    let currentY = 0;
+    let targetOpacity = 1;
+    let currentOpacity = 1;
+
+    const measureTarget = () => {
+      const rect = hero.getBoundingClientRect();
+      const scrolled = Math.max(0, -rect.top);
+      const maxScroll = Math.max(1, rect.height);
+      const progress = Math.min(1, scrolled / maxScroll);
+
+      targetY = -scrolled * 0.2;
+      targetOpacity = 1 - progress * 0.4;
+    };
+
+    const step = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+
+      const alpha = 1 - Math.exp(-dt * 10);
+      currentY += (targetY - currentY) * alpha;
+      currentOpacity += (targetOpacity - currentOpacity) * alpha;
+
+      hero.style.setProperty("--hero-parallax-y", `${currentY.toFixed(2)}px`);
+      hero.style.setProperty("--hero-parallax-opacity", `${currentOpacity.toFixed(3)}`);
+
+      const settled =
+        Math.abs(targetY - currentY) < 0.05 &&
+        Math.abs(targetOpacity - currentOpacity) < 0.002;
+
+      if (!settled) {
+        raf = requestAnimationFrame(step);
+      } else {
+        currentY = targetY;
+        currentOpacity = targetOpacity;
+        hero.style.setProperty("--hero-parallax-y", `${currentY.toFixed(2)}px`);
+        hero.style.setProperty("--hero-parallax-opacity", `${currentOpacity.toFixed(3)}`);
+        raf = 0;
+      }
+    };
+
+    const onScrollOrResize = () => {
+      measureTarget();
+      if (!raf) {
+        lastTime = performance.now();
+        raf = requestAnimationFrame(step);
+      }
+    };
+
+    measureTarget();
+    currentY = targetY;
+    currentOpacity = targetOpacity;
+    hero.style.setProperty("--hero-parallax-y", `${currentY.toFixed(2)}px`);
+    hero.style.setProperty("--hero-parallax-opacity", `${currentOpacity.toFixed(3)}`);
+
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
+    };
   }, []);
 
   return (
-    <div className="relative z-0 bg-[#0c0c0f] min-h-screen overflow-x-hidden">
-      <div ref={sectionRef} className="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-8 sm:pt-10 md:px-12 md:pt-14 lg:px-20 pt-20">
+    <>
+      {showIntro && <IntroScreen onComplete={handleIntroComplete} />}
 
-        {/* Background Elements */}
+      <div
+        className={`min-h-screen overflow-x-hidden bg-[#0c0c0f] text-[#f5f5f5] transition-opacity duration-700 ease-out ${
+          showContent ? "opacity-100" : "opacity-0"
+        }`}
+      >
         <div
-          className="
-            pointer-events-none
-            fixed top-0 left-0
-            h-72 w-72 sm:h-80 sm:w-80 md:h-150 md:w-150
-            -z-10
-            bg-[radial-gradient(#2a2a30_1px,transparent_1px)]
-            bg-size-[15px_15px]
-            mask-[linear-gradient(135deg,black_0%,transparent_75%)]
-            [-webkit-mask-image:linear-gradient(135deg,black_0%,transparent_70%)]
-          "
-        />
-        <div
-          className="
-            pointer-events-none
-            fixed bottom-0 right-0
-            h-72 w-72 sm:h-80 sm:w-80 md:h-150 md:w-150
-            -z-10
-            bg-[radial-gradient(#2a2a30_1px,transparent_1px)]
-            bg-size-[15px_15px]
-            mask-[linear-gradient(315deg,black_0%,transparent_75%)]
-            [-webkit-mask-image:linear-gradient(315deg,black_0%,transparent_70%)]
-          "
-        />
-
-        {/* HEADER */}
-        <div className="animate-on-scroll z-10 flex justify-center">
-
-          {/* Parent Div */}
-          <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:items-stretch sm:text-left">
-            
-            {/* Image */}
-            <div className="w-28 shrink-0 sm:w-32 lg:w-36">
-              <PixelTransition
-                firstContent={
-                  <img
-                    src={profile}
-                    alt="Elijah Festin"
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                  />
-                }
-                secondContent={
-                  <img
-                    src={profile2}
-                    alt="Yuta Okkotsu"
-                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                  />
-                }
-                gridSize={10}
-                pixelColor="#f4f4f5"
-                once={false}
-                animationStepDuration={0.3}
-                className="custom-pixel-card"
+          ref={sectionRef}
+          className="mx-auto w-full max-w-5xl px-6 sm:px-10 md:px-14"
+        >
+          {/* ================= 00. HERO ================= */}
+          <section
+            ref={heroRef}
+            className="relative left-1/2 right-1/2 ml-[-50vw] mr-[-50vw] flex min-h-dvh w-screen flex-col items-center justify-center overflow-hidden px-6 py-20 text-center"
+          >
+            {/* Glitch background */}
+            <div className="absolute inset-0 z-0 h-full w-full">
+              <GlitchBackground
+                glitchColors={["#ffffff", "#ffffff"]}
+                glitchAmount={0.2}
+                speed={0.5}
+                flow={0.5}
+                clickEffect="tear"
+                baseColor="#ffffff"
+                fontSize={13}
+                spacing={0.2}
+                density={0.5}
+                baseOpacity={0.1}
+                smooth
+                edgeFade={0.2}
+                centerFade={0.5}
+                interactive
+                cursorRadius={100}
+                intro
+                lightMode={false}
+                fontFamily="'Geist Mono', ui-monospace, monospace"
               />
             </div>
 
-            {/* Information */}
-            <div className="flex flex-col items-center justify-center text-center sm:items-start sm:text-left">
-              <div>
-                <h1 className="flex flex-row items-center justify-center gap-2 font-bold font-pixel text-[#f4f4f5] text-[1.5rem] sm:text-[2rem] sm:justify-start">
-                  Elijah Festin
-                  <span className="inline-flex">
-                    <BadgeCheck
-                      size={24}
-                      className="fill-blue-500 text-[#0c0c0f] sm:size-7.5"
+            {/* Parallax foreground */}
+            <div
+              className="pointer-events-none relative z-10 mx-auto flex max-w-5xl flex-col items-center will-change-transform"
+              style={{
+                transform: "translate3d(0, var(--hero-parallax-y, 0px), 0)",
+                opacity: "var(--hero-parallax-opacity, 1)",
+              }}
+            >
+              {/* Soft backdrop behind text */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-x-10 -inset-y-8 -z-10 rounded-full blur-2xl"
+                style={{
+                  background:
+                    "radial-gradient(ellipse at center, rgba(5, 5, 5, 0.85) 0%, rgba(5, 5, 5, 0.55) 52%, rgba(5, 5, 5, 0) 90%)",
+                }}
+              />
+
+              <p
+                className="animate-on-scroll font-mono text-xs uppercase tracking-[0.3em] text-[#b4b4b4] sm:text-sm"
+                style={{ textShadow: "0 2px 16px rgba(0, 0, 0, 0.85)" }}
+              >
+                Hi, I&apos;m Elijah!
+              </p>
+
+              <h1
+                className="animate-on-scroll mt-5 font-dot text-5xl font-extrabold leading-[1.05] tracking-tight text-[#f5f5f5] sm:text-6xl md:text-7xl"
+                style={{ textShadow: "0 4px 28px rgba(0, 0, 0, 0.9)" }}
+              >
+                Building ideas
+                <br />
+                <span className="text-[#8a8a8a]">into reality</span>
+              </h1>
+
+              <p
+                className="animate-on-scroll mt-7 max-w-3xl font-mono text-sm leading-relaxed text-[#b4b4b4]"
+                style={{ textShadow: "0 2px 18px rgba(0, 0, 0, 0.85)" }}
+              >
+                A frontend-focused web developer with experience in building responsive web
+                interfaces using React, TypeScript, and Tailwind CSS. Currently expanding
+                into backend development with the goal of becoming a full-stack developer.
+              </p>
+
+              {/* Re-enable pointer events on clickable stuff */}
+              <div className="animate-on-scroll pointer-events-auto mt-10 flex flex-wrap items-center justify-center gap-3">
+                <a
+                  href="mailto:festinelijah@gmail.com?subject=Hello%20Elijah"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#f5f5f5] px-6 py-3 font-mono text-xs font-semibold text-black transition duration-200 hover:bg-white hover:shadow-[0_0_0_4px_rgba(255,255,255,0.12)] sm:text-sm"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  Say hello
+                </a>
+
+                {socialMedias.map((social) => (
+                  <a
+                    key={social.platform}
+                    href={social.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-4 py-3 font-mono text-xs text-[#b4b4b4] backdrop-blur-sm transition duration-200 hover:border-white hover:text-white sm:text-sm"
+                  >
+                    {social.platform.toLowerCase()}
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                ))}
+              </div>
+
+              {/* Status row */}
+              <div className="animate-on-scroll mt-14 flex flex-wrap items-center justify-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#b4b4b4] sm:text-xs">
+                <span className="rounded-full border border-white/15 bg-black/40 px-4 py-2 backdrop-blur-sm">
+                  Web Developer
+                </span>
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-4 py-2 text-[#f5f5f5] backdrop-blur-sm">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d71921] opacity-70" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-[#d71921]" />
+                  </span>
+                  Open for collaboration
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <div className="space-y-32 pb-20 sm:space-y-40">
+            {/* ================= 01. ABOUT ================= */}
+            <section id="about" className="pt-12">
+              <SectionHeader
+                index="01"
+                label="About"
+                title="Background & Focus"
+                subtitle="A 2nd Yr BSCS student building frontend interfaces while learning full-stack systems."
+              />
+
+              <div className="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-[320px_1fr]">
+                {/* Profile Card */}
+                <div className="animate-on-scroll flex w-full justify-center md:justify-start">
+                  <ReflectiveCard
+                    imageSrc={profile}
+                    imageAlt="Elijah Joshua Festin"
+                    badge="BSCS"
+                    status="Active"
+                    name="Elijah Joshua Festin"
+                    role="Web Developer"
+                    idLabel="Based in"
+                    idValue="Cavite, PH"
+                    width={320}
+                    height={460}
+                  />
+                </div>
+
+                {/* Introduction widget */}
+                <div
+                  className={`animate-on-scroll relative flex min-w-0 flex-col justify-between gap-8 overflow-hidden bg-[#0c0c0f] p-6 sm:p-8 ${WIDGET}`}
+                >
+                  {/* dot texture in the corner */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-6 -top-6 h-40 w-40 opacity-70"
+                    style={{
+                      ...DOT_BG,
+                      maskImage:
+                        "radial-gradient(circle at top right, black, transparent 70%)",
+                      WebkitMaskImage:
+                        "radial-gradient(circle at top right, black, transparent 70%)",
+                    }}
+                  />
+
+                  <div className="relative flex flex-col gap-6">
+                    <p className="font-pixel text-3xl leading-snug text-[#f5f5f5] md:text-4xl">
+                      Developing ideas into applications.
+                    </p>
+
+                    <div className="flex flex-col gap-4 font-mono text-xs leading-relaxed text-[#9a9a9a] sm:text-sm">
+                      <p>
+                        I&apos;m a Bachelor of Science in Computer Science student at Cavite
+                        State University – City Campus with an interest in building software
+                        and understanding how applications work.
+                      </p>
+
+                      <p>
+                        I currently focus more on frontend development, working with
+                        technologies like React, TypeScript, and Tailwind CSS to build web
+                        interfaces. I also explore backend development, databases, and APIs
+                        to better understand how different parts of an application work
+                        together.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="relative flex flex-col gap-3 border-t border-dotted border-[#3a3a3a] pt-6">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#8a8a8a]">
+                      Currently interested in
+                    </span>
+
+                    <ul className="flex flex-wrap gap-2 font-mono text-xs text-[#d4d4d4]">
+                      {[
+                        "Frontend Development",
+                        "Software Engineering",
+                        "UI/UX Design",
+                        "Learning New Technologies",
+                      ].map((item) => (
+                        <li
+                          key={item}
+                          className="cursor-pointer rounded-full border border-[#2a2a2a] px-3.5 py-1.5 transition duration-200 hover:border-[#f5f5f5] hover:text-[#f5f5f5]"
+                        >
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* ================= 02. EXPERIENCE ================= */}
+            <section className="pt-12">
+              <SectionHeader
+                index="02"
+                label="Experience"
+                title="Roles & Organizations"
+                subtitle="Technical leadership in student governance, independent web development, and organizational systems management."
+                right={
+                  <span className="animate-on-scroll font-mono text-xs uppercase tracking-[0.2em] text-[#8a8a8a]">
+                    2025 — Present
+                  </span>
+                }
+              />
+
+              <div className="animate-on-scroll relative mt-12 ml-2 pl-8 sm:pl-12">
+                {/* Timeline line */}
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-0 h-full w-px border-l border-dotted border-[#3a3a3a]"
+                />
+
+                <div className="space-y-6">
+                  {Experiences.map((entry, i) => (
+                    <div key={i} className="relative">
+                      {/* Timeline node: red + pulse = current, hollow ring = past */}
+                      <span className="absolute -left-8 top-6.5 z-10 flex h-3 w-3 -translate-x-[calc(50%-0.5px)] items-center justify-center sm:-left-12 sm:top-7.5">
+                        {entry.current ? (
+                          <>
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d71921] opacity-60" />
+                            <span className="relative h-3 w-3 rounded-full bg-[#d71921]" />
+                          </>
+                        ) : (
+                          <span className="h-3 w-3 rounded-full border border-[#5a5a5a] bg-[#0c0c0f]" />
+                        )}
+                      </span>
+
+                      <div
+                        className={`animate-on-scroll bg-[#0c0c0f] p-6 transition duration-200 hover:border-[#3a3a3a] sm:p-7 ${WIDGET}`}
+                      >
+                        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.15em] text-[#8a8a8a]">
+                          <span>{entry.date}</span>
+                          {entry.current && (
+                            <span className="rounded-full border border-[#2a2a2a] px-2.5 py-0.5 text-[10px] text-[#f5f5f5]">
+                              Current
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="mt-3 font-pixel text-lg font-bold text-[#f5f5f5] sm:text-xl">
+                          {entry.title}
+                        </h3>
+                        <p className="mt-1 font-mono text-xs text-[#9a9a9a] sm:text-sm">
+                          {entry.position}
+                        </p>
+                        <p className="mt-4 max-w-2xl font-mono text-xs leading-relaxed text-[#d4d4d4] sm:text-sm">
+                          {entry.description}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* ================= 03. PROJECTS ================= */}
+            <section className="pt-12">
+              <SectionHeader
+                index="03"
+                label="Selected Work"
+                title="Featured Projects"
+                subtitle="End-to-end web applications, institutional platforms, and academic productivity tools."
+                right={<PillLink to="/projects">View archive</PillLink>}
+              />
+
+              <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+                {projects.map((project, idx) => (
+                  <div key={project.title} className="animate-on-scroll flex">
+                    <Link
+                      to="/projects"
+                      className={`group flex w-full flex-col bg-[#0c0c0f] p-3 transition duration-200 hover:border-[#3a3a3a] ${WIDGET}`}
+                    >
+                      {/* Image frame */}
+                      <div className="aspect-16/10 w-full overflow-hidden rounded-2xl bg-[#0c0c0f]">
+                        <img
+                          src={project.image}
+                          alt={project.title}
+                          className="h-full w-full object-cover transition duration-300 ease-out group-hover:scale-[1.03]"
+                        />
+                      </div>
+
+                      {/* Content */}
+                      <div className="flex flex-1 flex-col p-4 sm:p-5">
+                        <div className="flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.15em] text-[#8a8a8a]">
+                          <span className="text-[#f5f5f5]">
+                            {String(idx + 1).padStart(2, "0")}
+                          </span>
+                          <span className="rounded-full border border-[#2a2a2a] px-2.5 py-1">
+                            {project.role}
+                          </span>
+                        </div>
+
+                        <h3 className="mt-4 font-pixel text-lg font-bold tracking-tight text-[#f5f5f5] sm:text-xl">
+                          {project.title}
+                        </h3>
+
+                        <p className="mt-3 font-mono text-xs leading-relaxed text-[#9a9a9a] sm:text-sm">
+                          {project.description}
+                        </p>
+
+                        <div className="mt-auto flex items-center justify-between pt-6 font-mono text-xs text-[#8a8a8a] transition duration-200 group-hover:text-[#f5f5f5]">
+                          <span>View project</span>
+                          <CircleArrow />
+                        </div>
+                      </div>
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* ================= 04. TECH STACK ================= */}
+            <section className="pt-12">
+              <SectionHeader
+                index="04"
+                label="Stack & Tools"
+                title="Tech Stack"
+                subtitle="Core programming languages, frontend frameworks, and development tooling utilized in production."
+                right={<PillLink to="/tech-stack">Full breakdown</PillLink>}
+              />
+
+              <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+                {stackColumns.map((col) => (
+                  <div
+                    key={col.label}
+                    className={`animate-on-scroll bg-[#0c0c0f] p-6 ${WIDGET}`}
+                  >
+                    <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-[#8a8a8a]">
+                      <span>{col.label}</span>
+                      <span className="grid h-7 w-7 place-items-center rounded-full border border-[#2a2a2a] text-[10px] text-[#f5f5f5]">
+                        {String(col.items.length).padStart(2, "0")}
+                      </span>
+                    </div>
+
+                    <div className="my-5 h-0 border-t border-dotted border-[#3a3a3a]" />
+
+                    <div className="flex flex-wrap gap-2">
+                      {col.items.map((item) => (
+                        <TechPill
+                          key={item}
+                          logoSrc={getTechLogo(item)}
+                          label={item}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* ================= 05. EDUCATION ================= */}
+            <section className="pt-12">
+              <SectionHeader
+                index="05"
+                label="Education"
+                title="Academic Track"
+                subtitle="Formal academic foundation in computer science principles and information and communications technology."
+                right={<PillLink to="/education">Academic details</PillLink>}
+              />
+
+              <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+                {Education.map((entry, i) => {
+                  const active = i === 0;
+                  return (
+                    <div
+                      key={i}
+                      className={`animate-on-scroll flex min-h-56 flex-col justify-between rounded-3xl border p-6 transition duration-200 sm:p-8 ${
+                        active
+                          ? "border-[#f5f5f5] bg-[#f5f5f5] text-black"
+                          : "border-[#1f1f1f] bg-[#0c0c0f] text-[#f5f5f5] hover:border-[#3a3a3a]"
+                      }`}
+                    >
+                      <div>
+                        <div
+                          className={`flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.15em] ${
+                            active ? "text-black/60" : "text-[#8a8a8a]"
+                          }`}
+                        >
+                          <span className="inline-flex items-center gap-2">
+                            {active && (
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#d71921]" />
+                            )}
+                            {entry.tag}
+                          </span>
+                          <span>{entry.date}</span>
+                        </div>
+                        <h3 className="mt-6 font-pixel text-lg font-bold leading-snug sm:text-xl">
+                          {entry.degree}
+                        </h3>
+                      </div>
+                      <p
+                        className={`mt-8 border-t border-dotted pt-4 font-mono text-xs sm:text-sm ${
+                          active
+                            ? "border-black/30 text-black/70"
+                            : "border-[#3a3a3a] text-[#9a9a9a]"
+                        }`}
+                      >
+                        {entry.school}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* ================= 06. GITHUB ================= */}
+            <section className="pt-12">
+              <SectionHeader
+                index="06"
+                label="Open Source Activity"
+                title="GitHub Contributions"
+                subtitle="Commit history and coding activity on GitHub."
+                right={
+                  <div className="animate-on-scroll self-start sm:self-auto">
+                    <a
+                      href="https://github.com/eli-fstn"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group inline-flex items-center gap-2 rounded-full border border-[#2a2a2a] px-4 py-2 font-mono text-xs text-[#f5f5f5] transition duration-200 hover:border-[#f5f5f5] hover:bg-[#f5f5f5] hover:text-black"
+                    >
+                      @eli-fstn
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                }
+              />
+
+              <div
+                className={`animate-on-scroll mt-10 bg-[#0c0c0f] p-5 sm:p-8 ${WIDGET}`}
+              >
+                <div className="w-full overflow-hidden font-mono text-[#8a8a8a] [&_svg]:h-auto [&_svg]:w-full [&_svg]:max-w-full">
+                  <a
+                    href="https://github.com/eli-fstn"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block"
+                  >
+                    <GitHubCalendar
+                      username="eli-fstn"
+                      colorScheme="light"
+                      blockSize={14}
+                      blockMargin={2}
+                      fontSize={12}
+                      showColorLegend={false}
+                      renderColorLegend={() => <></>}
+                      renderBlock={(block, activity) => {
+                        const radiusByLevel = [1.5, 2.5, 3.5, 4.5, 5.5];
+                        const radius =
+                          radiusByLevel[activity.level] ?? radiusByLevel[0];
+                        const opacity = activity.count === 0 ? 0.12 : 0.9;
+
+                        const x = Number(block.props.x);
+                        const y = Number(block.props.y);
+                        const w = Number(block.props.width);
+                        const h = Number(block.props.height);
+
+                        return (
+                          <circle
+                            key={block.key}
+                            cx={x + w / 2}
+                            cy={y + h / 2}
+                            r={radius}
+                            fill="#ffffff"
+                            opacity={opacity}
+                          />
+                        );
+                      }}
                     />
-                  </span>
-                </h1>
+                  </a>
+                </div>
+              </div>
+            </section>
 
-                <p className="mt-1 flex flex-row items-center justify-center text-[#a0a0a8] text-sm sm:justify-start">
-                  <MapPin
-                    size={15}
-                    className="mr-1"
-                  />
-                  Cavite, Philippines
-                </p>
-
-                <p className="font-medium my-2 text-[#f4f4f5] font-mono">
-                  BSCS Student <span className="font-light text-[#a0a0a8]">|</span> Aspiring Software Engineer
-                </p>
+            {/* ================= 07. CONTACT ================= */}
+            <section className="pt-12 pb-10">
+              <div className="animate-on-scroll flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#8a8a8a]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#d71921]" />
+                <span>Next Steps</span>
+                <span className="h-0 flex-1 border-t border-dotted border-[#3a3a3a]" />
+                <span className="text-[#f5f5f5]">07</span>
               </div>
 
-              {/* Links */}
-              <div className="mt-2 flex flex-wrap justify-center gap-5 sm:justify-start">
-                <a href="https://github.com/eli-fstn" target="_blank" rel="noreferrer" className="flex items-center font-mono text-xs text-[#8a8a92] transition duration-200 hover:text-[#f4f4f5]">
-                  github
-                  <span>
-                    <ArrowUpRight size={15} className="ml-1"/>
-                  </span>
-                </a>
-                <a href="https://web.facebook.com/itz.thelijah/" target="_blank" rel="noreferrer" className="flex items-center font-mono text-xs text-[#8a8a92] transition duration-200 hover:text-[#f4f4f5]">
-                  facebook
-                  <span>
-                    <ArrowUpRight size={15} className="ml-1"/>
-                  </span>
-                </a>
-                <a href="https://www.instagram.com/e.fstn_/" target="_blank" rel="noreferrer" className="flex items-center font-mono text-xs text-[#8a8a92] transition duration-200 hover:text-[#f4f4f5]">
-                  instagram
-                  <span>
-                    <ArrowUpRight size={15} className="ml-1"/>
-                  </span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Main Content */}
-        <div className="mt-20 z-10 flex flex-col gap-20">
-
-          {/* About Me */}
-          <div className="">
-            <p className="animate-on-scroll font-pixel text-sm sm:text-base text-[#a0a0a8]">01 — about me</p>
-            <p className="animate-on-scroll text-sm font-mono text-[#f4f4f5] mt-5">I'm a second-year Bachelor of Science in Computer Science student at Cavite State University – Imus Campus, with a passion for software development and building practical applications. I'm continuously learning and improving my skills in web development while aspiring to become a Software Engineer.</p>
-          </div>
-
-          {/* Experience */}
-          <div className="">
-            <p className="animate-on-scroll font-pixel text-sm sm:text-base text-[#a0a0a8]">02 — experience</p>
-            <div className="mt-5 space-y-5">
-              {Experiences.map((entry, i) => (
-                <div key={i} className="animate-on-scroll rounded-xl border border-[#2a2a30] bg-linear-to-b from-[#101014] to-[#0c0c0f] p-4 sm:p-5">
-                  <div className="flex gap-2 flex-row items-center justify-between">
-                    <p className="font-pixel text-[#f4f4f5] font-bold text-sm sm:text-base wrap-break-word">{entry.title}</p>
-                    <p className="font-mono text-xs text-[#8a8a92] sm:text-sm">{entry.date}</p>
-                  </div>
-                  <p className="mt-1 md:mt-0 font-mono text-xs sm:text-sm text-[#a0a0a8] wrap-break-word">{entry.position}</p>
-                  <p className="mt-3 font-mono text-xs sm:text-sm text-[#f4f4f5] wrap-break-word">{entry.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Projects */}
-          <div className="">
-            <div className="animate-on-scroll flex justify-between">
-              <p className="font-pixel text-sm sm:text-base text-[#a0a0a8]">03 — projects</p>
-              <Link to="/projects" className="text-xs sm:text-base font-pixel text-[#8a8a92] font-medium flex flex-row items-center cursor-pointer transition duration-150 hover:translate-x-1 hover:text-[#f4f4f5]">
-                ALL PROJECTS
-                <ArrowRight
-                  size={13}
-                  className="ml-1"
-                />
-              </Link>
-            </div>
-            <div className="mt-5 animate-on-scroll overflow-hidden">
-              <CoverflowCarousel items={projects} slideWidth={carouselSlideWidth} slideHeight={191} />
-            </div>
-          </div>
-
-          {/* Stack*/}
-          <div className="">
-            <div className="animate-on-scroll flex justify-between">
-              <p className="font-pixel text-sm sm:text-base text-[#a0a0a8]">04 — tech stack</p>
-              <Link to="/tech-stack" className="text-xs sm:text-base font-pixel text-[#8a8a92] font-medium flex flex-row items-center cursor-pointer transition duration-150 hover:translate-x-1 hover:text-[#f4f4f5]">
-                VIEW STACK
-                <ArrowRight
-                  size={13}
-                  className="ml-1"
-                />
-              </Link>
-            </div>
-            <div className="mt-5">
-              <div className="animate-on-scroll flex flex-row flex-wrap gap-3 my-2">
-                {languages.map((language) => (
-                  <TechPill
-                    key={language}
-                    logoSrc={getTechLogo(language)}
-                    label={language}
-                  />
-                ))}
-                {frameworks.map((framework) => (
-                  <TechPill
-                    key={framework}
-                    logoSrc={getTechLogo(framework)}
-                    label={framework}
-                  />
-                ))}
-                {tools.map((tool) => (
-                  <TechPill
-                    key={tool}
-                    logoSrc={getTechLogo(tool)}
-                    label={tool}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Education */}
-          <div className="">
-            <div className="animate-on-scroll flex justify-between">
-              <p className="font-pixel text-sm sm:text-base text-[#a0a0a8]">05 — education</p>
-              <Link to="/education" className="text-xs sm:text-base font-pixel text-[#8a8a92] font-medium flex flex-row items-center cursor-pointer transition duration-150 hover:translate-x-1 hover:text-[#f4f4f5]">
-                VIEW EDUCATION
-                <ArrowRight
-                  size={13}
-                  className="ml-1"
-                />
-              </Link>
-            </div>
-            <div className="mt-5 space-y-3">
-              {Education.map((entry, i) => (
-                <div key={i} className="animate-on-scroll rounded-xl border border-[#2a2a30] bg-[#151518]/80 p-4 sm:p-5">
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="font-pixel text-[#f4f4f5] font-bold text-sm sm:text-base wrap-break-word">{entry.degree}</p>
-                    <p className="font-mono text-xs text-[#8a8a92] sm:text-sm">{entry.date}</p>
-                  </div>
-                  <p className="mt-1 font-mono text-xs sm:text-sm text-[#a0a0a8] wrap-break-word">{entry.school}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Socials */}
-          <div className="">
-            <div className="animate-on-scroll flex justify-between">
-              <p className="font-pixel text-sm sm:text-base text-[#a0a0a8]">06 — socials</p>
-              <Link to="/socials" className="text-xs sm:text-base font-pixel text-[#8a8a92] font-medium flex flex-row items-center cursor-pointer transition duration-150 hover:translate-x-1 hover:text-[#f4f4f5]">
-                VIEW SOCIALS
-                <ArrowRight
-                  size={13}
-                  className="ml-1"
-                />
-              </Link>
-            </div>
-            <div className="mt-5 space-y-0">
-              {socialMedias.map((entry, i) => (
-                <div key={i} className="animate-on-scroll border-y border-y-[#2a2a30] py-4">
-                  <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-sm font-pixel text-[#f4f4f5] font-bold sm:text-base">{entry.platform}</p>
-                    <p className="text-[#a0a0a8] cursor-pointer text-xs font-mono flex flex-row items-center duration-200 transition hover:text-[#f4f4f5] break-all">{entry.username}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Github */}
-          <div className="">
-            <p className="animate-on-scroll font-pixel text-sm sm:text-base text-[#a0a0a8]">07 — github</p>
-
-            <div className="animate-on-scroll mt-5 w-full font-mono text-[#8a8a92] overflow-hidden [&_svg]:w-full [&_svg]:h-auto [&_svg]:max-w-full">
-              <a href="https://github.com/eli-fstn" target="_blank" className="flex items-center justify-center">
-                <GitHubCalendar
-                  username="eli-fstn"
-                  colorScheme="light"
-                  blockSize={15}
-                  blockMargin={0}
-                  fontSize={13}
-                  showColorLegend={false}
-                  renderColorLegend={() => <></>}
-                  renderBlock={(block, activity) => {
-                    const radiusByLevel = [1.5, 3, 4, 5, 6];
-                    const radius = radiusByLevel[activity.level] ?? radiusByLevel[0];
-                    const opacity = activity.count === 0 ? 0.12 : 0.92;
-
-                    const x = Number(block.props.x);
-                    const y = Number(block.props.y);
-                    const w = Number(block.props.width);
-                    const h = Number(block.props.height);
-                    const cx = x + w / 2;
-                    const cy = y + h / 2;
-
-                    return (
-                      <circle
-                        key={block.key}
-                        cx={cx}
-                        cy={cy}
-                        r={radius}
-                        fill="#ffffff"
-                        opacity={opacity}
-                      />
-                    );
+              <div className="animate-on-scroll relative mt-8 overflow-hidden rounded-4xl border border-[#1f1f1f] bg-[#0c0c0f] p-8 sm:p-14">
+                {/* full dot-matrix texture, faded toward the left */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    ...DOT_BG,
+                    maskImage:
+                      "linear-gradient(to left, black, transparent 75%)",
+                    WebkitMaskImage:
+                      "linear-gradient(to left, black, transparent 75%)",
                   }}
                 />
-              </a>
-            </div>
-          </div>
 
-          {/* Social */}
-          <div className="animate-on-scroll mt-5 rounded-xl border border-[#2a2a30] bg-[#0c0c0f] overflow-hidden font-mono shadow-2xl">
-            {/* Terminal title bar */}
-            <div className="flex items-center gap-2 border-b border-[#2a2a30] bg-[#151518] px-4 py-2.5">
-              <div className="flex gap-1.5">
-                <span className="w-3 h-3 rounded-full bg-[#ff5f56]" />
-                <span className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
-                <span className="w-3 h-3 rounded-full bg-[#27c93f]" />
-              </div>
-              <p className="ml-2 text-[#8a8a92] text-xs">elijah@portfolio: ~/contact</p>
-            </div>
-
-            {/* Terminal body */}
-            <div className="p-5 sm:p-6">
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-[2fr_1fr] md:items-center">
-                <div className="min-w-0">
-                  <p className="text-[#27c93f] text-xs sm:text-sm"><span className="text-[#8a8a92]">$</span> ./contact.sh</p>
-                  <p className="mt-2 text-[#f4f4f5] font-bold font-pixel text-[1.25rem] sm:text-[1.5rem]">let's get in touch<span className="ml-1 inline-block w-1 h-6 bg-[#f4f4f5] align-middle animate-pulse" /></p>
-                  <p className="mt-2 text-[#a0a0a8] text-xs sm:text-sm leading-relaxed">Whether you have a project in mind, want to collaborate, or simply want to connect, feel free to reach out.</p>
-                </div>
-                <div className="mt-3 md:mt-0 flex flex-col items-start justify-center md:items-end">
-                  <Button
-                    text={
-                      <>
-                        <Mail className="mr-2 w-3 h-3 md:w-4 md:h-4" />
-                        Get in touch
-                      </>
-                    }
-                    typography="font-mono text-xs md:text-sm text-black font-semibold"
-                    dimensions="px-4 py-2 md:px-6 md:py-3"
-                    designs="bg-white rounded-md"
-                    disabled={false}
-                    onClick={sendEmail}
-                  />
-                  <p className="mt-3 break-all text-xs sm:text-sm text-[#27c93f] transition duration-200 hover:text-[#f4f4f5]">
-                    <span className="text-[#8a8a92]">&gt;</span> festinelijah@gmail.com
+                <div className="relative">
+                  <h2 className="font-pixel text-3xl font-bold tracking-tight text-[#f5f5f5] sm:text-5xl">
+                    Let&apos;s build something together.
+                  </h2>
+                  <p className="mt-5 max-w-lg font-mono text-sm leading-relaxed text-[#9a9a9a]">
+                    Have a project in mind, want to collaborate, or just want to say
+                    hello? My inbox is always open.
                   </p>
+
+                  <div className="mt-10 flex flex-wrap items-center gap-4">
+                    <a
+                      href="mailto:festinelijah@gmail.com?subject=Collaboration"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#f5f5f5] px-6 py-3 font-mono text-xs font-semibold text-black transition duration-200 hover:bg-white hover:shadow-[0_0_0_4px_rgba(255,255,255,0.12)] sm:text-sm"
+                    >
+                      <Mail className="h-4 w-4" />
+                      festinelijah@gmail.com
+                    </a>
+
+                    <Link
+                      to="/socials"
+                      className="group inline-flex items-center gap-2 rounded-full border border-[#2a2a2a] px-5 py-3 font-mono text-xs text-[#f5f5f5] transition duration-200 hover:border-[#f5f5f5] sm:text-sm"
+                    >
+                      All socials
+                      <ArrowUpRight className="h-4 w-4 transition duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </Link>
+                  </div>
                 </div>
               </div>
-            </div>
+            </section>
           </div>
-        </div>
 
-        <div className="mt-30">
           <Footer />
         </div>
       </div>
-    </div>
-  )
+    </>
+  );
 }
 
-export default Dashboard
+export default Dashboard;

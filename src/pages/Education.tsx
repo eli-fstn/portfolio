@@ -1,9 +1,8 @@
 import { useEffect, useRef } from "react";
-import { ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
 import { getEducation } from "../data/portfolio.ts";
 import Boxes from "../components/ui/Boxes";
 import Footer from "../components/layout/Footer";
+import PageHeader from "../components/ui/PageHeader";
 
 function Education() {
   const sectionRef = useRef<HTMLDivElement | null>(null);
@@ -23,7 +22,7 @@ function Education() {
           }
         });
       },
-      { threshold: 0.2 }
+      { threshold: 0.1 }
     );
 
     const elements = root.querySelectorAll(".animate-on-scroll");
@@ -33,110 +32,120 @@ function Education() {
   }, []);
 
   return (
-    <div ref={sectionRef} className="relative z-0 bg-[#0c0c0f] min-h-screen overflow-x-hidden">
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pt-8 sm:px-8 sm:pt-10 md:px-12 md:pt-14 lg:px-20 lg:pt-20">
-        <Link to="/" className="animate-on-scroll mb-10 inline-flex items-center text-sm font-mono text-[#a0a0a8] transition duration-200 hover:text-[#f4f4f5]">
-          <span>
-            <ArrowLeft size={13} className="mr-1" />
-          </span>
-          go back
-        </Link>
-
-        {/* Background elemetnts */}
-        <div
-          className="
-            pointer-events-none
-            fixed top-0 left-0
-            h-72 w-72 sm:h-80 sm:w-80 md:h-96 md:w-96
-            -z-10
-            bg-[radial-gradient(#2a2a30_1px,transparent_1px)]
-            bg-size-[15px_15px]
-            [-webkit-mask-image:linear-gradient(135deg,black_0%,transparent_70%)]
-          "
+    <div
+      ref={sectionRef}
+      className="min-h-screen overflow-x-hidden bg-[#050505] text-[#f5f5f5]"
+    >
+      <div className="mx-auto w-full max-w-5xl px-6 pt-10 sm:px-10 sm:pt-14 md:px-14">
+        <PageHeader
+          label="Academic Record"
+          title="Education"
+          subtitle="My academic journey and the foundation behind my path in technology."
+          count={education.length}
         />
-        <div
-          className="
-            pointer-events-none
-            fixed bottom-0 right-0
-            h-72 w-72 sm:h-80 sm:w-80 md:h-96 md:w-96
-            -z-10
-            bg-[radial-gradient(#2a2a30_1px,transparent_1px)]
-            bg-size-[15px_15px]
-            [-webkit-mask-image:linear-gradient(315deg,black_0%,transparent_70%)]
-          "
-        />
-
-        {/* Header */}
-        <div className="animate-on-scroll flex flex-col gap-5">
-          <p className="text-[#f4f4f5] font-pixel text-[1.5rem] sm:text-[2rem]">education</p>
-          <p className="text-[#a0a0a8] text-xs sm:text-sm font-mono">My academic journey and the foundation behind my path in technology.</p>
-        </div>
 
         {/* Timeline */}
-        <div className="mt-20 relative">
-          {/* vertical line spanning the full timeline */}
-          <div className="absolute left-1.5 top-2 bottom-2 block w-px bg-[#2a2a30]" />
+        <div className="animate-on-scroll relative mt-14 ml-2 pl-8 sm:pl-12">
+          <span
+            aria-hidden="true"
+            className="absolute left-0 top-0 h-full w-px border-l border-dotted border-[#3a3a3a]"
+          />
 
-          <div className="flex flex-col gap-10 sm:gap-14">
+          <div className="space-y-6">
             {education.map((entry, i) => (
-              <div key={i} className="animate-on-scroll group relative grid grid-cols-[14px_1fr] gap-x-4 sm:gap-x-6">
-                {/* timeline indicator */}
-                <div className="relative flex justify-center pt-1.5">
-                  {entry.current && (
-                    <span className="absolute w-3.5 h-3.5 rounded-full bg-white/20 animate-ping" />
+              <div key={i} className="relative">
+                {/* Node: red + pulse = current, hollow ring = past */}
+                <span className="absolute -left-8 top-6.5 z-10 flex h-3 w-3 -translate-x-[calc(50%-0.5px)] items-center justify-center sm:-left-12 sm:top-7.5">
+                  {entry.current ? (
+                    <>
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d71921] opacity-60" />
+                      <span className="relative h-3 w-3 rounded-full bg-[#d71921]" />
+                    </>
+                  ) : (
+                    <span className="h-3 w-3 rounded-full border border-[#5a5a5a] bg-[#050505]" />
                   )}
-                  <span
-                    className={`relative w-3.5 h-3.5 rounded-full border transition-colors duration-300 ${
-                      entry.current
-                        ? "bg-white border-white"
-                        : "bg-[#0c0c0f] border-[#2a2a30] group-hover:border-[#a0a0a8]"
-                    }`}
-                  />
-                </div>
+                </span>
 
-                {/* content */}
-                <div className="min-w-0 mt-1.5">
-                  <p className="font-mono text-[10px] text-[#8a8a92] transition-colors duration-300 group-hover:text-[#a0a0a8] sm:text-xs">
-                    {entry.date}
-                  </p>
-
-                  <p
-                    className={`mt-2 font-pixel font-bold transition-colors duration-300 ${
-                      entry.current
-                        ? "text-[#f4f4f5] text-lg sm:text-xl"
-                        : "text-[#e4e4e7] text-base group-hover:text-[#f4f4f5] sm:text-lg"
+                <div
+                  className={`animate-on-scroll rounded-3xl border p-6 transition duration-200 sm:p-8 ${
+                    entry.current
+                      ? "border-[#f5f5f5] bg-[#f5f5f5] text-black"
+                      : "border-[#1f1f1f] bg-[#0b0b0b] text-[#f5f5f5] hover:border-[#3a3a3a]"
+                  }`}
+                >
+                  <div
+                    className={`flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.15em] ${
+                      entry.current ? "text-black/60" : "text-[#8a8a8a]"
                     }`}
                   >
-                    {entry.degree}
-                  </p>
-
-                  <p className="mt-1 font-mono text-xs sm:text-sm text-[#a0a0a8] wrap-break-word">
-                    {entry.school}
-                    <span className="text-[#8a8a92] text-xs sm:text-sm"> — {entry.location}</span>
-                  </p>
-
-                  <p className="mt-4 font-mono text-xs md:text-sm leading-relaxed text-[#a0a0a8] wrap-break-word">
-                    {entry.description}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {entry.tags?.map((tag, j) => (
-                      <Boxes
-                        key={j}
-                        text={tag}
-                        typography="text-xs md:text-sm"
-                        dimensions="px-3 py-1"
-                        designs="rounded font-semibold"
-                      />
-                    ))}
+                    <span>{entry.date}</span>
+                    {entry.current && (
+                      <span className="rounded-full border border-black/30 px-2.5 py-0.5 text-[10px] text-black">
+                        Current
+                      </span>
+                    )}
                   </div>
+
+                  <h2 className="mt-3 font-pixel text-lg font-bold sm:text-xl">
+                    {entry.degree}
+                  </h2>
+
+                  <p
+                    className={`mt-1 font-mono text-xs sm:text-sm ${
+                      entry.current ? "text-black/70" : "text-[#9a9a9a]"
+                    }`}
+                  >
+                    {entry.school}
+                    {entry.location && (
+                      <span
+                        className={
+                          entry.current ? "text-black/50" : "text-[#8a8a8a]"
+                        }
+                      >
+                        {" "}
+                        — {entry.location}
+                      </span>
+                    )}
+                  </p>
+
+                  {entry.description && (
+                    <p
+                      className={`mt-4 max-w-2xl font-mono text-xs leading-relaxed sm:text-sm ${
+                        entry.current ? "text-black/80" : "text-[#d4d4d4]"
+                      }`}
+                    >
+                      {entry.description}
+                    </p>
+                  )}
+
+                  {entry.tags && entry.tags.length > 0 && (
+                    <div
+                      className={`mt-5 flex flex-wrap gap-2 border-t border-dotted pt-5 ${
+                        entry.current ? "border-black/30" : "border-[#3a3a3a]"
+                      }`}
+                    >
+                      {entry.tags.map((tag, j) => (
+                        <Boxes
+                          key={j}
+                          text={tag}
+                          typography={`font-mono text-xs ${
+                            entry.current ? "text-black/70" : "text-[#b4b4b4]"
+                          }`}
+                          dimensions="px-3.5 py-1.5"
+                          designs={`rounded-full border bg-transparent ${
+                            entry.current ? "border-black/25" : "border-[#2a2a2a]"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="mt-20">
+        <div className="mt-24 pt-8">
           <Footer />
         </div>
       </div>

@@ -98,6 +98,20 @@ export interface Experience {
 
 const experiences: Experience[] = [
   {
+    title: "Central Student Government (CSG)",
+    position: "Chairperson, Committee on Website Administration",
+    date: "2026 — Present",
+    description:
+      "Leading the team in maintaining the CSG Online Information and Transparency System (OITS) and shipping new platform features.",
+  },
+  {
+    title: "Web Developer",
+    position: "Independent / Project-Based",
+    date: "2025 — Present",
+    description:
+      "Building full-stack and frontend web applications through self-directed engineering and practical student tools.",
+  },
+  {
     title: "Computer Science Clique (CSC)",
     position: "Internal Affairs Committee",
     date: "2025 - 2026",
@@ -119,6 +133,14 @@ export interface Project {
 }
 
 const projects: Project[] = [
+  {
+    title: "CSG Online Information and Transparency System(OITS)",
+    type: "Team Lead | Collaborator",
+    stack: ["React", "TailwindCSS", "Typescript", "Express", "Postgresql"],
+    description:
+      "An official digital platform of the Central Student Government of CvSU–Imus that centralizes organizational information, announcements, student services, and public records to promote accessibility, transparency, and accountability.",
+    link: "https://csg-oits.vercel.app"
+  },
   {
     title: "Kabsupanion",
     type: "Front-end Dev | Web App",

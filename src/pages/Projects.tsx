@@ -1,8 +1,7 @@
-import { Link } from "react-router-dom";
 import ProjectCard from "../components/ui/ProjectCard";
 import Footer from "../components/layout/Footer";
+import PageHeader from "../components/ui/PageHeader";
 import { useEffect, useRef } from "react";
-import { ArrowLeft } from "lucide-react";
 import { getProjects } from "../data/portfolio.ts";
 
 function Projects() {
@@ -23,7 +22,7 @@ function Projects() {
           }
         });
       },
-      { threshold: 0.2 }
+      { threshold: 0.1 }
     );
 
     const elements = root.querySelectorAll(".animate-on-scroll");
@@ -33,57 +32,28 @@ function Projects() {
   }, []);
 
   return (
-    <div ref={sectionRef} className="relative z-0 bg-[#0c0c0f] min-h-screen overflow-x-hidden">
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pt-8 sm:px-8 sm:pt-10 md:px-12 md:pt-14 lg:px-20 lg:pt-20">
-        <Link to="/" className="animate-on-scroll mb-10 inline-flex items-center text-sm font-mono text-[#a0a0a8] transition duration-200 hover:text-[#f4f4f5]">
-          <span>
-            <ArrowLeft size={13} className="mr-1" />
-          </span>
-          go back
-        </Link>
-
-        {/* Background Elements */}
-        <div
-          className="
-            pointer-events-none
-            fixed top-0 left-0
-            h-72 w-72 sm:h-80 sm:w-80 md:h-96 md:w-96
-            -z-10
-            bg-[radial-gradient(#2a2a30_1px,transparent_1px)]
-            bg-size-[15px_15px]
-            mask-[linear-gradient(135deg,black_0%,transparent_75%)]
-            [-webkit-mask-image:linear-gradient(135deg,black_0%,transparent_70%)]
-          "
-        />
-        <div
-          className="
-            pointer-events-none
-            fixed bottom-0 right-0
-            h-72 w-72 sm:h-80 sm:w-80 md:h-96 md:w-96
-            -z-10
-            bg-[radial-gradient(#2a2a30_1px,transparent_1px)]
-            bg-size-[15px_15px]
-            mask-[linear-gradient(315deg,black_0%,transparent_75%)]
-            [-webkit-mask-image:linear-gradient(315deg,black_0%,transparent_70%)]
-          "
+    <div
+      ref={sectionRef}
+      className="min-h-screen overflow-x-hidden bg-[#050505] text-[#f5f5f5]"
+    >
+      <div className="mx-auto w-full max-w-5xl px-6 pt-10 sm:px-10 sm:pt-14 md:px-14">
+        <PageHeader
+          label="Archive"
+          title="Projects"
+          subtitle="A collection of applications and projects I've built while learning and developing my skills."
+          count={projects.length}
         />
 
-        {/* Header */}
-        <div className="animate-on-scroll flex flex-col gap-5">
-          <p className="text-[#f4f4f5] font-pixel text-[1.5rem] sm:text-[2rem]">projects</p>
-          <p className="text-[#a0a0a8] text-xs sm:text-sm font-mono">A collection of applications and projects I've built while learning and developing my skills.</p>
-        </div>
-        
-        <div className="mt-20">
-          <ProjectCard items={projects}/>
+        <div className="animate-on-scroll mt-14">
+          <ProjectCard items={projects} />
         </div>
 
-        <div className="mt-20">
+        <div className="mt-24 pt-8">
           <Footer />
         </div>
       </div>
     </div>
-  )
+  );
 }
 
-export default Projects
+export default Projects;
