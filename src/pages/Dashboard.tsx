@@ -206,7 +206,7 @@ function Dashboard() {
       position: "Independent / Project-Based",
       date: "2025 — Present",
       description:
-        "Building full-stack and frontend web applications through self-directed engineering and practical student tools.",
+        "Building web applications through self-directed engineering and practical student tools.",
       current: true,
     },
     {
@@ -483,7 +483,7 @@ function Dashboard() {
                 index="01"
                 label="About"
                 title="Background & Focus"
-                subtitle="A 2nd Yr BSCS student building frontend interfaces while learning full-stack systems."
+                subtitle="A 2nd year BSCS student building frontend interfaces while learning full-stack systems."
               />
 
               <div className="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-[320px_1fr]">
