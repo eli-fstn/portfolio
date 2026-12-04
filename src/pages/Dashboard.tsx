@@ -528,7 +528,7 @@ function Dashboard() {
                     <div className="flex flex-col gap-4 font-mono text-xs leading-relaxed text-[#9a9a9a] sm:text-sm">
                       <p>
                         I&apos;m a Bachelor of Science in Computer Science student at Cavite
-                        State University – City Campus with an interest in building software
+                        State University - Imus City Campus with an interest in building software
                         and understanding how applications work.
                       </p>
 
