@@ -483,7 +483,7 @@ function Dashboard() {
                 index="01"
                 label="About"
                 title="Background & Focus"
-                subtitle="A 2nd year BSCS student building frontend interfaces while learning full-stack systems."
+                subtitle="A frontend-focused web developer building responsive interfaces and expanding into full-stack systems."
               />
 
               <div className="mt-10 grid grid-cols-1 items-stretch gap-6 md:grid-cols-[320px_1fr]">
@@ -492,7 +492,7 @@ function Dashboard() {
                   <ReflectiveCard
                     imageSrc={profile}
                     imageAlt="Elijah Joshua Festin"
-                    badge="BSCS"
+                    badge="DEV"
                     status="Active"
                     name="Elijah Joshua Festin"
                     role="Web Developer"

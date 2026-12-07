@@ -109,7 +109,7 @@ const experiences: Experience[] = [
     position: "Independent / Project-Based",
     date: "2025 — Present",
     description:
-      "Building full-stack and frontend web applications through self-directed engineering and practical student tools.",
+      "Building practical web applications through self-directed engineering and practical tools.",
   },
   {
     title: "Computer Science Clique (CSC)",
@@ -215,7 +215,7 @@ const profile: Profile = {
   location: "Bacoor, Cavite, Philippines",
   education: "2nd-year BS Computer Science student at Cavite State University – Imus City Campus",
   status: "Single",
-  goal: "Aspiring Software Engineer | current focus is Front-end",
+  goal: "Web Developer expanding into full-stack engineering",
   email: "festinelijah@gmail.com",
   github: "eli-fstn",
   facebook: "Elijah Festin",
