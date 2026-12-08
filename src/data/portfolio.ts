@@ -183,6 +183,7 @@ const socialMedias: Social[] = [
   {platform: "Facebook", description: "School Purposes", username: "Elijah Festin", link: "https://web.facebook.com/itz.thelijah/"},
   {platform: "Instagram", description: "Personal & Activities", username: "e.fstn_", link: "https://www.instagram.com/e.fstn_/"},
   {platform: "Github", description: "Projects", username: "eli-fstn", link: "https://github.com/eli-fstn"},
+  {platform: "LinkedIn", description: "Work", username: "Elijah Joshua Festin", link: "https://www.linkedin.com/in/elijahjoshuafestin/"},
 ];
 
 export function getSocialMedias(): Social[] {

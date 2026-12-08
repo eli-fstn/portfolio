@@ -29,7 +29,7 @@ function GitHubIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
 const FOOTER_LINKS = [
   {
     label: "linkedin",
-    href: "https://www.linkedin.com/in/elijah-festin",
+    href: "https://www.linkedin.com/in/elijahjoshuafestin/",
     external: true,
     icon: LinkedInIcon,
   },
