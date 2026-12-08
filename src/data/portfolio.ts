@@ -194,7 +194,6 @@ export function getSocialMedias(): Social[] {
 export interface Profile {
   name: string;
   nickname: string;
-  age: number;
   birthday: string;
   gender: string;
   location: string;
@@ -210,7 +209,6 @@ export interface Profile {
 const profile: Profile = {
   name: "Elijah Joshua E. Festin",
   nickname: "Elijah / Eli / Festin",
-  age: 19,
   birthday: "November 20, 2006",
   gender: "Male",
   location: "Bacoor, Cavite, Philippines",
