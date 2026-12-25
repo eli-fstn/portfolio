@@ -121,6 +121,7 @@ function PillLink({ to, children }: { to: string; children: React.ReactNode }) {
 
 function Dashboard() {
   const sectionRef = useRef<HTMLDivElement | null>(null);
+  const isRestoringRef = useRef(false);
   const { languages, frameworks, tools } = getTechStack();
 
   const [showIntro, setShowIntro] = useState<boolean>(() => !hasSeenIntro());
@@ -140,14 +141,27 @@ function Dashboard() {
     if (!showContent) return;
 
     const savedY = sessionStorage.getItem(SCROLL_STORAGE_KEY);
-    if (savedY) {
-      const y = Number(savedY);
-      if (!Number.isNaN(y) && y > 0) {
-        requestAnimationFrame(() => window.scrollTo(0, y));
-      }
+    const targetY = savedY ? Number(savedY) : 0;
+
+    let raf1 = 0;
+    let raf2 = 0;
+    let restoreTimer: number | undefined;
+
+    if (!Number.isNaN(targetY) && targetY > 0) {
+      isRestoringRef.current = true;
+      raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          window.scrollTo({ top: targetY, behavior: "instant" });
+          restoreTimer = window.setTimeout(() => {
+            window.scrollTo({ top: targetY, behavior: "instant" });
+            isRestoringRef.current = false;
+          }, 100);
+        });
+      });
     }
 
     const handleScroll = () => {
+      if (isRestoringRef.current) return;
       try {
         sessionStorage.setItem(SCROLL_STORAGE_KEY, String(window.scrollY));
       } catch {
@@ -156,7 +170,13 @@ function Dashboard() {
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+      if (restoreTimer !== undefined) window.clearTimeout(restoreTimer);
+      isRestoringRef.current = false;
+      window.removeEventListener("scroll", handleScroll);
+    };
   }, [showContent]);
 
   const Education: EducationEntry[] = [
@@ -246,24 +266,6 @@ function Dashboard() {
     { label: "Languages", items: languages },
     { label: "Frameworks", items: frameworks },
     { label: "Tooling", items: tools },
-  ];
-
-  const deliverableSpecs = [
-    {
-      code: "01",
-      label: "Responsive Web Interfaces",
-      detail: "Component-driven React & TypeScript layouts built for mobile and desktop.",
-    },
-    {
-      code: "02",
-      label: "Design-to-Code Implementation",
-      detail: "Translating wireframes and mockups into clean Tailwind CSS with subtle motion.",
-    },
-    {
-      code: "03",
-      label: "Interactive Tools & Portals",
-      detail: "Practical browser-based utilities, calculators, and student web apps.",
-    },
   ];
 
   useEffect(() => {
@@ -585,125 +587,10 @@ function Dashboard() {
               </div>
             </section>
 
-            {/* ================= 02. CAPABILITIES ================= */}
+            {/* ================= 02. EXPERIENCE ================= */}
             <section className="pt-12">
               <SectionHeader
                 index="02"
-                label="Capabilities"
-                title="What I Can Offer"
-                subtitle="Focused frontend development and clean UI implementation—translating ideas and designs into responsive web interfaces."
-              />
-
-              <div className="animate-on-scroll mt-10 grid grid-cols-1 gap-6 md:grid-cols-[1.15fr_1fr]">
-                {/* Primary Inverted Hardware Tile */}
-                <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#f5f5f5] bg-[#f5f5f5] p-6 text-black sm:p-8">
-                  {/* Subtle inverted dot-matrix corner */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -right-6 -top-6 h-44 w-44 opacity-25 invert"
-                    style={{
-                      ...DOT_BG,
-                      maskImage:
-                        "radial-gradient(circle at top right, black, transparent 70%)",
-                      WebkitMaskImage:
-                        "radial-gradient(circle at top right, black, transparent 70%)",
-                    }}
-                  />
-
-                  <div className="relative">
-                    <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-black/60">
-                      <span className="inline-flex items-center gap-2">
-                        <span className="relative flex h-2 w-2">
-                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d71921] opacity-70" />
-                          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#d71921]" />
-                        </span>
-                        PRIMARY FOCUS
-                      </span>
-                      <span className="rounded-full border border-black/20 px-2.5 py-0.5 text-[10px] text-black">
-                        FE // UI
-                      </span>
-                    </div>
-
-                    <h3 className="mt-6 font-pixel text-2xl font-bold leading-snug sm:text-3xl">
-                      Frontend Development &amp; UI Implementation
-                    </h3>
-
-                    <p className="mt-4 font-mono text-xs leading-relaxed text-black/75 sm:text-sm">
-                      I build responsive, accessible web interfaces with React,
-                      TypeScript, and Tailwind CSS—turning mockups or rough ideas
-                      into structured, maintainable code with clean layout and
-                      attention to detail.
-                    </p>
-                  </div>
-
-                  <div className="relative mt-8 border-t border-dotted border-black/25 pt-5">
-                    <div className="flex flex-wrap gap-2 font-mono text-[11px]">
-                      {[
-                        "React & TypeScript",
-                        "Tailwind CSS",
-                        "Design-to-Code",
-                        "Mobile-First UI",
-                      ].map((pill) => (
-                        <span
-                          key={pill}
-                          className="rounded-full border border-black/20 bg-black/4 px-3 py-1 text-black/85"
-                        >
-                          {pill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Secondary Spec Readout Widget */}
-                <div
-                  className={`flex flex-col justify-between bg-[#0c0c0f] p-6 sm:p-8 ${WIDGET}`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em] text-[#8a8a8a]">
-                      <span>DELIVERABLES</span>
-                      <span className="grid h-7 w-7 place-items-center rounded-full border border-[#2a2a2a] text-[10px] text-[#f5f5f5]">
-                        03
-                      </span>
-                    </div>
-
-                    <div className="my-5 h-0 border-t border-dotted border-[#3a3a3a]" />
-
-                    <div className="divide-y divide-dotted divide-[#2a2a2a]">
-                      {deliverableSpecs.map((spec) => (
-                        <div
-                          key={spec.code}
-                          className="py-4 first:pt-0 last:pb-0"
-                        >
-                          <div className="flex items-center gap-2.5 font-mono text-xs text-[#f5f5f5]">
-                            <span className="text-[11px] text-[#8a8a8a]">
-                              {spec.code}
-                            </span>
-                            <span className="font-semibold">{spec.label}</span>
-                          </div>
-                          <p className="mt-1.5 pl-6 font-mono text-xs leading-relaxed text-[#9a9a9a]">
-                            {spec.detail}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="mt-6 flex items-center justify-between border-t border-dotted border-[#3a3a3a] pt-4 font-mono text-[11px] uppercase tracking-[0.15em] text-[#8a8a8a]">
-                    <span>STATUS</span>
-                    <span className="inline-flex items-center gap-2 text-[#f5f5f5]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#d71921]" />
-                      Available for frontend builds
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* ================= 03. EXPERIENCE ================= */}
-            <section className="pt-12">
-              <SectionHeader
-                index="03"
                 label="Experience"
                 title="Roles & Organizations"
                 subtitle="Technical leadership in student governance, independent web development, and organizational systems management."
@@ -763,10 +650,10 @@ function Dashboard() {
               </div>
             </section>
 
-            {/* ================= 04. PROJECTS ================= */}
+            {/* ================= 03. PROJECTS ================= */}
             <section className="pt-12">
               <SectionHeader
-                index="04"
+                index="03"
                 label="Selected Work"
                 title="Featured Projects"
                 subtitle="End-to-end web applications, institutional platforms, and academic productivity tools."
@@ -819,10 +706,10 @@ function Dashboard() {
               </div>
             </section>
 
-            {/* ================= 05. TECH STACK ================= */}
+            {/* ================= 04. TECH STACK ================= */}
             <section className="pt-12">
               <SectionHeader
-                index="05"
+                index="04"
                 label="Stack & Tools"
                 title="Tech Stack"
                 subtitle="Core programming languages, frontend frameworks, and development tooling utilized in production."
@@ -858,10 +745,10 @@ function Dashboard() {
               </div>
             </section>
 
-            {/* ================= 06. EDUCATION ================= */}
+            {/* ================= 05. EDUCATION ================= */}
             <section className="pt-12">
               <SectionHeader
-                index="06"
+                index="05"
                 label="Education"
                 title="Academic Track"
                 subtitle="Formal academic foundation in computer science principles and information and communications technology."
@@ -913,10 +800,10 @@ function Dashboard() {
               </div>
             </section>
 
-            {/* ================= 07. GITHUB ================= */}
+            {/* ================= 06. GITHUB ================= */}
             <section className="pt-12">
               <SectionHeader
-                index="07"
+                index="06"
                 label="Open Source Activity"
                 title="GitHub Contributions"
                 subtitle="Commit history and coding activity on GitHub."
@@ -981,13 +868,13 @@ function Dashboard() {
               </div>
             </section>
 
-            {/* ================= 08. CONTACT ================= */}
+            {/* ================= 07. CONTACT ================= */}
             <section className="pt-12 pb-10">
               <div className="animate-on-scroll flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-[#8a8a8a]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#d71921]" />
                 <span>Next Steps</span>
                 <span className="h-0 flex-1 border-t border-dotted border-[#3a3a3a]" />
-                <span className="text-[#f5f5f5]">08</span>
+                <span className="text-[#f5f5f5]">07</span>
               </div>
 
               <div className="animate-on-scroll relative mt-8 overflow-hidden rounded-4xl border border-[#1f1f1f] bg-[#0c0c0f] p-8 sm:p-14">
